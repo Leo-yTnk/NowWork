@@ -3,6 +3,8 @@
 > [!IMPORTANT]
 > **Leitura obrigatória em toda tarefa:** [`quality/NQF.md`](quality/NQF.md) é a norma central de qualidade do NowWork. Consulte a versão vigente antes de planejar ou alterar qualquer arquivo; releia os controles aplicáveis antes de finalizar, solicitar merge ou publicar. Isto vale também para correções pequenas, documentação, revisões e trabalho de agentes delegados. Registre a versão consultada no relatório. Se não for possível acessar a norma, informe o bloqueio e não declare conformidade. Instruções de subdiretórios complementam, mas não dispensam, os controles obrigatórios.
 
+> **Padrões técnicos complementares (NEF):** consulte [NEF 1.0](docs/standards/NEF.md) e as normas/protocolos pertinentes, em especial [Component System](docs/protocols/component-system.md) e [Motion System](docs/protocols/motion-system.md) para UI. O NQF permanece soberano para avaliação e gates. Os documentos candidatos só entram em vigor após adoção e revisão pelo mantenedor.
+
 Antes de qualquer alteração, leia `quality/NQF.md` e siga NQS, NQI e NQG. A norma vale para qualquer agente, inclusive quem altera testes, workflows, tokens, dados ou documentação.
 
 1. Inspecione o repositório e o estado atual. Registre objetivo, escopo, risco, critérios de aceitação, baseline, matriz de controles e plano de recuperação.

@@ -1,0 +1,5 @@
+# NAS-PB — Performance Budget 1.0
+
+Status: candidato à adoção · 29/11/2026. Protocolo do [NEF](../standards/NEF.md); força normativa e exceções seguem o NQF. As metas propostas não constituem evidência de conformidade existente.
+
+O orçamento normativo é NQF seção 5.2 e NQS 600, não uma pontuação adicional. Fixar ambiente, browser, CPU/rede, fixtures, cache frio/quente e build. Pelo menos cinco medições por cenário, medianas e dispersão. Investigar regressão >10% e >100 ms em carregamento, ou >10% e >20 ms na latência comparável conforme regra NQF; CLS +0,02 alerta, não levar cenário saudável acima de 0,1 sem resolução; bundle JS inicial comprimido +5% e +20 KiB exige resolução/orçamento prévio. Aplicar redação exata do NQF em caso de divergência. Metas de campo p75: LCP ≤2,5s, INP ≤200ms, CLS ≤0,1, separados mobile/desktop; laboratório é proxy, TBT não é INP. Medir frame pacing, long tasks, consumo e navegação repetida quando afetados. Guardar traces e valores individuais. Otimizar lazy loading, fontes e recursos sem romper offline; não otimizar à custa de acessibilidade ou dados. [Web Vitals](https://web.dev/articles/vitals).

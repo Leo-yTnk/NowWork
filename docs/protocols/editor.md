@@ -1,0 +1,5 @@
+# NAS-EP — Editor Protocol 1.0
+
+Status: candidato à adoção · 29/11/2026. Protocolo do [NEF](../standards/NEF.md); força normativa e exceções seguem o NQF. As metas propostas não constituem evidência de conformidade existente.
+
+Tiptap/ProseMirror é a fonte de verdade do documento rico. MUST manter schema, IDs, formatação, seleção, histórico de undo/redo, links, listas, tabelas, imagens locais e preferências quando presentes; não converter para HTML/Markdown com perda silenciosa. Validar conteúdo importado/colado e permitir apenas nós/marks suportados; preservar formato antigo via migração testada. Toolbar usa contratos NDS e não desmonta editor nem rouba seleção ao abrir menus; restaurar seleção/foco quando pertinente, usar comandos do editor e evitar mutação DOM direta. Autosave com confirmação real, evitar corrida entre página atual e anterior, tratar erro/offline. Keyboard shortcuts não colidem com edição/navegação; teclado virtual e scroll intencional. Testes round-trip, seleção, undo, colagem, reload, troca rápida de página, formatação mista, tabela/fórmula e importação malformada. NQS 203, 405–406, 801–805. [Tiptap](https://tiptap.dev/docs).

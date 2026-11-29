@@ -1,0 +1,5 @@
+# NDS-AP — Accessibility Protocol 1.0
+
+Status: candidato à adoção · 29/11/2026. Protocolo do [NEF](../standards/NEF.md); força normativa e exceções seguem o NQF. As metas propostas não constituem evidência de conformidade existente.
+
+Meta WCAG 2.2 AA, conforme NQF. MUST usar semântica nativa, nomes acessíveis, labels e mensagens associadas; ordem de foco lógica, foco visível via :focus-visible, restauração após modal, Escape e alternativa de gesto. Não depender de cor, hover ou drag. Contraste aplicável 4,5:1 texto normal, 3:1 texto grande e componentes relevantes; alvos 24×24 CSS px ou exceção WCAG, meta interna 44×44 para ações principais. Reflow 320 CSS px e zoom texto 200%, scroll bidimensional apenas onde necessário. Respeitar movimento reduzido, leitura de erros, status não intrusivo e idioma. Testar Tab, Shift+Tab, Enter, Space, Escape e setas conforme padrão, leitor de tela, ambos temas, toque e zoom. Auditoria automática é auxiliar; registrar critérios aplicáveis, exceções e limitações. NQS 701–706, 304. [WCAG 2.2](https://www.w3.org/TR/WCAG22/); [WAI APG](https://www.w3.org/WAI/ARIA/apg/).

@@ -1,0 +1,5 @@
+# NDP-DR — Disaster Recovery 1.0
+
+Status: candidato à adoção · 29/11/2026. Protocolo do [NEF](../standards/NEF.md); força normativa e exceções seguem o NQF. As metas propostas não constituem evidência de conformidade existente.
+
+Separar recuperação de código, cache PWA e dados. Antes de mudança R3, exportar fixture/backup verificado, testar restauração, compatibilidade e rollback; nunca experimentar com dados reais sem autorização. Registrar versão, SHA, schema, timestamp, responsável e passos. Definir RPO/RTO por cenário e testar, sem prometer números ainda não medidos. Falha de persistência: interromper gravação destrutiva, preservar cópia e oferecer exportação/recuperação, informar erro. Falha de deploy: identificar artefato, conter, reverter código por commit autorizado e validar cache/upgrade. Rollback de código não reverte migração de dados; só restaurar com confirmação e impacto explícito. Não apagar IndexedDB, localStorage ou service worker como solução padrão. Validar recarga, offline, integridade, restauração e smoke; registrar incidente NOS/NQF. NQS 801–803, 904, 906–907.

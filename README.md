@@ -15,6 +15,12 @@ Os dados ficam no navegador. Depois do primeiro acesso online, o service worker 
 > [!IMPORTANT]
 > **NowWork Quality Framework (NQF 1.0) — norma obrigatória.** Antes de qualquer contribuição, revisão ou alteração, consulte o [NQF](quality/NQF.md) e as [instruções para agentes](AGENTS.md). O NQS estabelece os requisitos, o NQI mede a qualidade e o NQG determina a aprovação. Use o [modelo de relatório de qualidade](quality/RELEASE-REPORT.md) para registrar evidências. Sem evidências, não há aprovação nem publicação.
 
+## Padrões técnicos
+
+- [NowWork Engineering Framework (NEF)](docs/standards/NEF.md): índice de normas e protocolos, candidato à adoção.
+- [Component System](docs/protocols/component-system.md) e [Motion System](docs/protocols/motion-system.md): contratos de UI e interações físicas.
+- O NQF existente permanece a autoridade de qualidade; não há automação nova de gates nesta mudança.
+
 ## Componentes do design
 
 - `src/styles/tokens.css` concentra cores, tipografia, espaçamento, raios e movimento para os dois temas.
