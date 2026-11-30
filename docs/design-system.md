@@ -6,7 +6,7 @@
 | Ajustes, Arquivos e Notas | Superfícies neutras e listas com divisórias finas. Os cards mantêm a costura discreta e o contorno do NowWork. |
 | Calendário | Títulos fortes, metadados secundários e roxo concentrado em ações, seleção e foco. |
 
-Use `src/styles/tokens.css` para cores semânticas, tipografia, materiais e raios. A interface usa a fonte de sistema em dispositivos Apple e Inter nas demais plataformas. O conteúdo dos cadernos segue as preferências tipográficas do editor.
+Use `src/styles/tokens.css` para cores semânticas, tipografia, materiais e raios. A interface usa Inter no corpo e Inter Tight nos títulos. O conteúdo dos cadernos segue as preferências tipográficas do editor.
 
 Use `Surface`, `Button`, `PageHeading` e `Segment` de `src/components/ui.tsx` para ampliar o sistema. A translucidez é reservada à navegação e aos menus sobrepostos. Em navegadores sem suporte ou com redução de transparência ativa, essas superfícies são sólidas.
 

@@ -1,7 +1,7 @@
 /* NowWork | Design tokens: single source of truth */
 :root {
-  --font-body: -apple-system, BlinkMacSystemFont, 'Inter Variable', 'Segoe UI', system-ui, sans-serif;
-  --font-heading: var(--font-body);
+  --font-body: 'Inter Variable', system-ui, sans-serif;
+  --font-heading: 'Inter Tight Variable', var(--font-body);
   --font-document: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
   font-family: var(--font-body);
   font-weight: 400;
