@@ -72,6 +72,7 @@ export function WorkspaceNavigation({ current, search, settings, capture, shortc
   const history = useHistoryControls();
   return <header className="workspace-header">
     <div className="workspace-header-inner">
+      {!notebook && <span className="workspace-wordmark">NowWork</span>}
       <nav className="workspace-primary" aria-label="Navegação principal">
         <SharedIndicator marker="page" className="workspace-current" activeKey={current} />
         {destinations.map(({ area, title, Icon }) => <a key={area} href={routeHref(areas[area])} draggable={false} aria-label={title} aria-current={current === area ? 'page' : undefined}>
