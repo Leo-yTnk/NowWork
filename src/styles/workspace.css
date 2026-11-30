@@ -159,6 +159,14 @@
 .dashboard-subjects { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .nw-subject-mark[data-shared-subject] { pointer-events: none; z-index: 2; }
 .subject-card { min-width: 0; --surface-radius: var(--radius-md); }
+.subject-card .btn-ghost:hover:not(:disabled) { background: transparent; }
+.subject-card .ds-card-button:hover .ds-card-arrow { transform: none; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :root:not([data-reduce-motion='true']) .subject-card {
+    transition: scale var(--time-quick) var(--ease-standard);
+  }
+  :root:not([data-reduce-motion='true']) .subject-card:hover { scale: 1.02; }
+}
 .subject-card .ds-card-button strong, .today-subject-heading strong { font-weight: 580; letter-spacing: 0; }
 .subject-card .ds-card-button .nw-muted { font-weight: 400; }
 .today-subject-actions .btn { font-weight: 500; }

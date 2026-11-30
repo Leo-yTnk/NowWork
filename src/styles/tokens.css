@@ -75,7 +75,7 @@
   --control-height: 42px;
   --radius-pill: 999px;
   --stitch-inset: 5px;
-  --stitch-width: 1px;
+  --stitch-width: 2.5px;
   --dock-height: 56px;
   --dock-clearance: calc(var(--dock-height) + var(--space-6) + env(safe-area-inset-bottom));
   --creation-button-width: 144px;
