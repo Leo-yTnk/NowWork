@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight, CalendarDays, Clock3, LayoutGrid } from 'lucide-react';
+import { Disclosure } from '../components/Disclosure';
 import { Button, Surface } from '../components/ui';
 import { asLocalDate, entryDueLabel, weekActivity } from '../lib/engine';
 import { recommendations, intentionPrompt } from '../lib/decision';
@@ -91,11 +92,11 @@ export function Dashboard({ subject, focus, capture, openTask }: {
             setChoose(false);
           }}><option value="">Usar recomendação</option>{candidates.map(({ ref }) =>
             <option key={ref.type + ref.id} value={ref.type + ':' + ref.id}>{describeRecord(data, ref)?.title}</option>)}</select></label>}
-        <details className="cognitive-details"><summary>Opções do dia</summary><div className="nw-toolbar">
+        <Disclosure label="Opções do dia"><div className="nw-toolbar">
           <Button size="sm" onClick={() => app.updateCognitive({ recommendations: !data.cognitive.recommendations })}>{data.cognitive.recommendations ? 'Desativar' : 'Ativar'} recomendações</Button>
           <Button size="sm" onClick={() => app.updateDay(today, { rest: !plan?.rest })}>{plan?.rest ? 'Retomar planejamento' : 'Marcar dia de descanso'}</Button>
           {!!plan?.skipped?.length && <Button size="sm" onClick={() => app.updateDay(today, { skipped: [] })}>Reconsiderar ações</Button>}
-        </div></details>
+        </div></Disclosure>
       </div>
     </Surface>
     <Surface className="today-checklist"><h2 className="nw-small-heading">Prioridades do dia</h2>
@@ -124,8 +125,7 @@ export function Dashboard({ subject, focus, capture, openTask }: {
       <p>{progress.completed} {progress.completed === 1 ? 'tarefa concluída' : 'tarefas concluídas'} hoje{confirmedMinutes > 0 ? ' · ' + confirmedMinutes + ' min de estudo efetivo confirmado' : ''}</p>
       <a href={routeHref({ area: 'estudar', view: 'progresso' })}>Ver progresso e revisão semanal</a>
     </Surface>
-    <Surface className="nw-padding"><details className="cognitive-details">
-      <summary>Revisar e encerrar o dia</summary>
+    <Surface className="nw-padding"><Disclosure label="Revisar e encerrar o dia">
       <p>Concluídas: {completed.length ? completed.map(({ title }) => title).join(', ') : 'nenhuma hoje'}.</p>
       <p>Amanhã: {data.entries.filter((entry) => entry.kind === 'event' && entry.status === 'active' && asLocalDate(entry.dueAt) === tomorrow)
         .map(({ title }) => title).join(', ') || 'sem compromissos registrados'}. {dueReviews(data, tomorrow).length} revisões disponíveis até amanhã.</p>
@@ -136,13 +136,13 @@ export function Dashboard({ subject, focus, capture, openTask }: {
       <label className="field-label">Próxima ação ou nota para amanhã<textarea className="ds-input" rows={2} value={plan?.reflection ?? ''}
         onChange={(event) => app.updateDay(today, { reflection: event.target.value })} /></label>
       <Button size="sm" onClick={() => app.updateDay(today, { closed: !plan?.closed })}>{plan?.closed ? 'Reabrir o dia' : 'Encerrar planejamento'}</Button>
-    </details></Surface>
-    {shortcuts.length > 0 && <details className="cognitive-details"><summary><LayoutGrid size={16} /> Atalhos de matérias</summary>
+    </Disclosure></Surface>
+    {shortcuts.length > 0 && <Disclosure label={<><LayoutGrid size={16} aria-hidden="true" /> Atalhos de matérias</>}>
       <div className="subject-grid today-shortcuts">{shortcuts.map((item) => <Surface key={item.id} className="today-subject">
         <div className="today-subject-heading"><SubjectMark subject={item} /><strong>{item.title}</strong></div>
         <div className="today-subject-actions">{subjectViews.map(({ id, label }) => <Button key={id} size="sm" variant="ghost"
           onClick={() => subject(item.id, id)}>{label}</Button>)}</div></Surface>)}</div>
       <a href={routeHref(areas.materias)}>Ver todas as matérias</a>
-    </details>}
+    </Disclosure>}
   </div>;
 }
