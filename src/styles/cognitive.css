@@ -28,6 +28,8 @@
 .cognitive-details[open] > :not(summary),
 .disclosure-content > * { margin-block: var(--space-2); }
 .disclosure-trigger { appearance: none; border: 0; padding: 0; background: transparent; color: inherit; text-align: left; }
+.disclosure-panel { display: grid; grid-template-columns: minmax(0, 1fr); }
+.disclosure-clip { min-block-size: 0; min-inline-size: 0; }
 .disclosure-content { display: flow-root; }
 .disclosure-content > a { display: inline-block; }
 .cognitive-form-grid, .cognitive-metrics {
@@ -70,7 +72,7 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .nw-dashboard > .nw-welcome, .nw-dashboard > details { grid-column: 1 / -1; }
+  .nw-dashboard > :is(.nw-welcome, .cognitive-details) { grid-column: 1 / -1; }
   .nw-dashboard > .today-next, .nw-dashboard > .today-checklist { grid-row: auto; }
 }
 .nw-dashboard .nw-focus-content p { margin: 0; }

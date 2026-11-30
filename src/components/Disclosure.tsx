@@ -4,8 +4,8 @@ import { springs } from '../lib/motion';
 import { useApp } from '../state/AppState';
 
 const panel = {
-  open: { height: 'auto' },
-  closed: { height: 0 },
+  open: { gridTemplateRows: '1fr' },
+  closed: { gridTemplateRows: '0fr' },
 };
 
 export function Disclosure({ label, children }: { label: ReactNode; children: ReactNode }) {
@@ -23,13 +23,15 @@ export function Disclosure({ label, children }: { label: ReactNode; children: Re
         setSettled(false);
         setOpen((previous) => !previous);
       }}>{label}</button>
-    <motion.div id={panelId} inert={!open} initial={false} animate={target} variants={panel}
+    <motion.div className="disclosure-panel" id={panelId} inert={!open} initial={false} animate={target} variants={panel}
       transition={reduceMotion ? { duration: 0 } : springs.panel}
-      style={{ overflow: settled ? 'visible' : 'hidden', visibility: open || !settled ? 'visible' : 'hidden' }}
       onAnimationComplete={(completed) => {
         if (completed === target) setSettled(true);
       }}>
-      <div className="disclosure-content">{children}</div>
+      <div className="disclosure-clip"
+        style={{ overflow: open && (settled || reduceMotion) ? 'visible' : 'hidden' }}>
+        <div className="disclosure-content">{children}</div>
+      </div>
     </motion.div>
   </div>;
 }
