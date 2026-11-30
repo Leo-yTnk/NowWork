@@ -1,34 +1,35 @@
 /* NowWork | Design tokens: single source of truth */
 :root {
-  --font-body: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
-  --font-heading: var(--font-body);
+  --font-body: 'Inter Variable', system-ui, sans-serif;
+  --font-heading: 'Inter Tight Variable', var(--font-body);
+  --font-document: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
   font-family: var(--font-body);
   font-weight: 400;
   color-scheme: light;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  --page: #e9e7e3;
-  --canvas: #eeece9;
+  --page: #f1f1f5;
+  --canvas: #f5f5f8;
   --editor-canvas: #fbfaf7;
   --editor-rail: #eeebe6;
   --editor-toolbar: #f5f2ed;
   --editor-divider: #d5cfc6;
-  --rail: #e7e5e1;
-  --surface: #f3f1ee;
-  --surface-soft: #e8e6e2;
-  --surface-raised: #f5f3f0;
-  --ink: #2b2927;
-  --ink-strong: #22201e;
-  --secondary: #5f5c58;
-  --tertiary: #706c67;
-  --line: #d9d6d1;
-  --stitch: #cfcbc5;
-  --accent-solid: #604a93;
+  --rail: #ebebf1;
+  --surface: #ffffff;
+  --surface-soft: #ededf3;
+  --surface-raised: #ffffff;
+  --ink: #202025;
+  --ink-strong: #151519;
+  --secondary: #585861;
+  --tertiary: #676772;
+  --line: #dedee7;
+  --stitch: #d6d5e2;
+  --accent-solid: #6435b6;
   --accent-solid-ink: #ffffff;
   --accent: var(--accent-solid);
-  --accent-dark: #4d367e;
-  --accent-soft: #eee8f7;
+  --accent-dark: #53289e;
+  --accent-soft: #eee6fc;
   --accent-contrast: var(--accent-solid-ink);
   --amber: #805127;
   --amber-soft: #f7eee1;
@@ -37,10 +38,10 @@
   --danger: #9a494d;
   --danger-soft: #ffebed;
   --overlay: rgb(33 31 29 / 34%);
-  --shadow-card: 0 2px 4px rgb(33 31 29 / 3%);
-  --shadow-nav: 0 12px 35px rgb(33 31 29 / 15%);
-  --shadow-sheet: 0 -18px 65px rgb(33 31 29 / 19%);
-  --focus-surface: #e5e2dd;
+  --shadow-card: 0 2px 8px rgb(24 20 42 / 4%);
+  --shadow-nav: 0 8px 30px rgb(24 20 42 / 13%);
+  --shadow-sheet: 0 -16px 54px rgb(24 20 42 / 18%);
+  --focus-surface: #f5f0fd;
   --focus-glow: color-mix(in srgb, var(--ink) 7%, transparent);
   --focus-stitch: color-mix(in srgb, var(--ink) 13%, transparent);
   --subject-mint: #e5f1e7; --subject-mint-ink: #305c49;
@@ -50,16 +51,16 @@
   --subject-rose: #fae9ec; --subject-rose-ink: #8b4054;
   --corner-shape: squircle;
   --workspace-nav-height: 51px;
-  --radius-xs: 14px;
-  --radius-sm: 18px;
-  --radius-md: 26px;
-  --radius-lg: 34px;
-  --radius-xl: 42px;
-  --card-border-width: 2px;
+  --radius-xs: 10px;
+  --radius-sm: 14px;
+  --radius-md: 20px;
+  --radius-lg: 26px;
+  --radius-xl: 32px;
+  --card-border-width: 1px;
   --focus-outline-width: 3px;
   --control-border: color-mix(in srgb, var(--ink) 20%, transparent);
   --card-edge: color-mix(in srgb, var(--ink) 9%, transparent);
-  --card-stitch: color-mix(in srgb, var(--ink) 8%, transparent);
+  --card-stitch: color-mix(in srgb, var(--ink) 12%, transparent);
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -72,19 +73,24 @@
   --space-12: 48px;
   --space-16: 64px;
   --control-height: 42px;
+  --radius-pill: 999px;
+  --stitch-inset: 5px;
+  --stitch-width: 1px;
+  --dock-height: 56px;
+  --dock-clearance: calc(var(--dock-height) + var(--space-6) + env(safe-area-inset-bottom));
   --creation-button-width: 144px;
   --layer-popup: 110;
-  --popup-fill: color-mix(in srgb, var(--surface-raised) 85%, transparent);
-  --popup-blur: blur(14px) saturate(125%);
-  --select-popup-fill: color-mix(in srgb, var(--surface-raised) 82%, transparent);
-  --select-popup-blur: blur(3px);
+  --material-fill: color-mix(in srgb, var(--surface-raised) 88%, transparent);
+  --material-filter: blur(16px) saturate(135%);
+  --popup-fill: var(--material-fill);
+  --popup-blur: var(--material-filter);
   --popup-divider: color-mix(in srgb, var(--ink) 10%, transparent);
   --text-caption: .75rem;
   --text-control: .875rem;
   --text-body: 1rem;
-  --text-section: 1.125rem;
+  --text-section: 1.25rem;
   --text-title: clamp(2rem, 4.2vw, 3rem);
-  --letter-title: -.01em;
+  --letter-title: -.035em;
   --content-width: 1130px;
   --content-inset: clamp(20px, 4vw, 58px);
   --ease-standard: cubic-bezier(.2, .75, .3, 1);
@@ -92,35 +98,35 @@
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --page: #191817;
-  --canvas: #1c1b1a;
+  --page: #0e0e11;
+  --canvas: #111114;
   --editor-canvas: var(--canvas);
   --editor-rail: var(--rail);
   --editor-toolbar: var(--surface-soft);
   --editor-divider: var(--line);
-  --rail: #1f1e1d;
-  --surface: #232221;
-  --surface-soft: #272624;
-  --surface-raised: #2a2927;
-  --ink: #eeece9;
-  --ink-strong: #faf8f5;
-  --secondary: #c3bfba;
-  --tertiary: #aaa6a1;
-  --line: #393734;
-  --stitch: #484541;
-  --accent: #d4c3ff;
-  --accent-dark: #e7ddff;
-  --accent-soft: #372c50;
-  --accent-contrast: #262039;
+  --rail: #18181c;
+  --surface: #1d1d22;
+  --surface-soft: #292930;
+  --surface-raised: #25252b;
+  --ink: #eeeef3;
+  --ink-strong: #fafafc;
+  --secondary: #b7b7c2;
+  --tertiary: #a9a9b5;
+  --line: #37373f;
+  --stitch: #43434e;
+  --accent: #c8adff;
+  --accent-dark: #dbc7ff;
+  --accent-soft: #382954;
+  --accent-contrast: #201333;
   --amber: #f4d8b6;
   --amber-soft: #473829;
   --danger: #f5afb3;
   --danger-soft: #49303a;
   --overlay: rgba(0, 0, 0, .57);
-  --shadow-card: 0 2px 4px rgba(0, 0, 0, .08);
+  --shadow-card: 0 2px 8px rgb(0 0 0 / 13%);
   --shadow-nav: 0 16px 44px rgba(0, 0, 0, .32);
   --shadow-sheet: 0 -18px 65px rgb(0 0 0 / 42%);
-  --focus-surface: #272523;
+  --focus-surface: #241d32;
   --subject-mint: #294334; --subject-mint-ink: #beebc9;
   --subject-blue: #283951; --subject-blue-ink: #bdd8ff;
   --subject-rose: #4b2c36; --subject-rose-ink: #ffcad8;
@@ -136,6 +142,13 @@
     --focus-outline-width: 2px;
   }
 }
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  :root {
+    --material-fill: var(--surface-raised);
+    --material-filter: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,*::before,*::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }

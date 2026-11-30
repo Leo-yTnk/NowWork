@@ -11,7 +11,7 @@
 .nw-today { padding:0 7px; font-size:12px; }
 .nw-main { width:min(100% - 2 * var(--content-inset), var(--content-width)); margin:0 auto; padding:var(--space-10) 0 var(--space-16); }
 .nw-stack { display:flex; flex-direction:column; gap:16px; min-width:0; }
-.nw-dashboard { gap:24px; }
+.nw-dashboard { gap: var(--space-4); }
 .nw-welcome {
   --surface-fill: #242a38;
   --surface-edge: transparent;
@@ -20,7 +20,7 @@
   align-items: center;
   isolation: isolate;
   background-clip: padding-box;
-  min-height: clamp(240px, 30vw, 336px);
+  min-height: clamp(224px, 26vw, 320px);
   overflow: hidden;
   padding: clamp(22px, 5vw, 56px);
   color: #fff;
@@ -47,7 +47,7 @@
 .nw-welcome-copy { width: min(57%, 510px); }
 .nw-date { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 680; }
 .nw-date svg { flex: none; }
-.nw-welcome h1 { color: inherit; font-size: clamp(32px, 5vw, 54px); letter-spacing: var(--letter-title); line-height: 1.06; margin: 10px 0; overflow-wrap: anywhere; }
+.nw-welcome h1 { color: inherit; font-size: var(--text-title); letter-spacing: var(--letter-title); line-height: 1.06; margin: 10px 0; overflow-wrap: anywhere; }
 .nw-welcome p { font-size: var(--text-control); margin: 0; max-width: 42ch; }
 .nw-stat { min-height:78px; display:flex; align-items:center; gap:13px; padding:14px 16px; --surface-radius:var(--radius-md); }
 .nw-stat > div { display:grid; gap:3px; }
@@ -107,8 +107,13 @@
 .nw-color[aria-pressed='true'] { border-color:var(--tone-ink); font-weight:750; }
 .nw-search-field { display:flex; gap:10px; align-items:center; color:var(--secondary); }
 .nw-search-field svg { flex:none; }
-.nw-search-results { display:grid; gap:4px; }
-.nw-search-results button { display:flex; align-items:center; gap:9px; width:100%; min-height:43px; padding:7px 10px; border:1px solid var(--line); border-radius:var(--radius-xs); background:var(--surface-soft); text-align:left; color:var(--ink); }
+.nw-search-results { display:grid; padding: var(--space-1) var(--space-2); background: var(--canvas); border-radius: var(--radius-md); }
+.nw-search-results button { display:flex; align-items:center; gap:9px; width:100%; min-height:43px; padding: var(--space-2); border: 0; border-radius: var(--radius-xs); background: transparent; text-align:left; color:var(--ink); }
+.nw-search-results button + button { box-shadow: 0 -1px var(--line); }
+.nw-search-results button:active { background: var(--surface-soft); }
+@media (hover: hover) {
+  .nw-search-results button:hover { background: var(--surface-soft); }
+}
 .nw-search-results button span { display:grid; flex:1; gap:3px; min-width:0; overflow-wrap:anywhere; }
 .nw-search-results button small { color:var(--secondary); }
 .nw-search-results button svg { flex:none; }
@@ -183,8 +188,34 @@
 .today-checklist ul { margin: var(--space-2) 0 0; padding: 0; list-style: none; }
 .today-checklist li { display: flex; align-items: center; gap: var(--space-2); }
 .today-checklist li + li { border-top: 1px solid var(--line); }
-.today-checklist input { width: 19px; height: 19px; flex: none; accent-color: var(--accent); cursor: pointer; }
-.today-checklist button { display: grid; flex: 1; gap: 2px; min-width: 0; padding: 8px 3px; text-align: left; color: var(--ink); font: inherit; font-size: 13px; font-weight: 650; border: 0; background: none; overflow-wrap: anywhere; }
+.today-checklist input {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  flex: none;
+  color: var(--accent-contrast);
+  border: var(--card-border-width) solid var(--tertiary);
+  border-radius: 50%;
+  corner-shape: round;
+  cursor: pointer;
+}
+.today-checklist input:checked { background: var(--accent); border-color: var(--accent); }
+.today-checklist input:checked::after {
+  content: '';
+  width: 6px;
+  height: 11px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-1px) rotate(45deg);
+}
+@media (forced-colors: active) {
+  .today-checklist input { appearance: auto; }
+  .today-checklist input::after { content: none; }
+}
+.today-checklist button { display: grid; flex: 1; gap: 2px; min-width: 0; min-height: 44px; padding: 8px 3px; text-align: left; color: var(--ink); font: inherit; font-size: 13px; font-weight: 650; border: 0; background: none; overflow-wrap: anywhere; }
 .today-checklist button:hover { color: var(--accent); }
 .today-checklist button small { color: var(--secondary); font-weight: 500; }
 .today-stat { padding: var(--space-4); }

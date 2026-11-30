@@ -145,6 +145,8 @@ html:has(.nw-shell[data-notebook-page]) {
 .document-content[data-width='narrow'] { max-width: 720px; }
 .document-content[data-width='wide'] { max-width: none; }
 .document-content .tiptap {
+  --font-body: var(--font-document);
+  --font-heading: var(--font-document);
   min-height: max(240px, calc(100dvh - var(--note-header-offset) - 124px));
   padding-block: clamp(var(--space-10), 5vw, var(--space-16)) var(--space-8);
   overflow-wrap: anywhere;
