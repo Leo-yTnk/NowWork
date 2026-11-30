@@ -135,6 +135,15 @@ export function Notebook({ subjectId, noteId, open, captureQuestion, createCard,
   </Stack>;
 
   const { closePages, sidebarId, optionsOpen, closeOptions } = pageControls;
+  const pageHeading = <header className="document-page-heading">
+    <div className="document-page-identity">
+      <a href={routeHref({ area: 'materias', subjectId, view: 'caderno' })} draggable={false}>{subject?.title || 'Caderno'}</a>
+      <h1>{note.title || 'Sem título'}</h1>
+      {note.topic && <p className="nw-muted">{note.topic}</p>}
+    </div>
+    <div className="cognitive-notebook-links"><RecordLinks record={{ type: 'note', id: note.id }} /></div>
+  </header>;
+
   return <section className="document-layout" data-pages-open={pagesOpen} aria-label="Editor do caderno">
     {mobile && <div className="document-sidebar-backdrop" aria-hidden="true" onClick={closePages} />}
     <div className="document-sidebar-slot">
@@ -157,14 +166,8 @@ export function Notebook({ subjectId, noteId, open, captureQuestion, createCard,
       </nav>
     </div>
     <div className="document-writing-area" inert={mobile && pagesOpen}>
-      <header className="document-page-heading">
-        <a href={routeHref({ area: 'materias', subjectId, view: 'caderno' })} draggable={false}>{subject?.title || 'Caderno'}</a>
-        <h1>{note.title || 'Sem título'}</h1>
-        {note.topic && <p className="nw-muted">{note.topic}</p>}
-        <div className="cognitive-notebook-links"><RecordLinks record={{ type: 'note', id: note.id }} /></div>
-      </header>
-      <Suspense fallback={<p role="status" className="document-loading nw-muted">Abrindo editor…</p>}>
-        <RichTextEditor key={note.id} content={note.content || fromBlocks(note.blocks)}
+      <Suspense fallback={<>{pageHeading}<p role="status" className="document-loading nw-muted">Abrindo editor…</p></>}>
+        <RichTextEditor key={note.id} pageHeading={pageHeading} content={note.content || fromBlocks(note.blocks)}
           widthSettings={widthSettings} captureQuestion={captureQuestion} createCard={createCard} onChange={(content) => app.updateNote(note.id, { content })} />
       </Suspense>
     </div>
