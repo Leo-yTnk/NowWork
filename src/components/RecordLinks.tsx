@@ -46,11 +46,11 @@ export function RecordPicker({ label, omit, onPick }: { label: string; omit: Rec
   </div>;
 }
 
-export function RecordLinks({ record }: { record: RecordRef }) {
+export function RecordLinks({ record, label = 'Referências' }: { record: RecordRef; label?: string }) {
   const { data, link } = useApp();
   const related = relatedRecords(data, record);
   return <details className="cognitive-details">
-    <summary><Link2 size={15} aria-hidden="true" /> Referências{related.length ? ' (' + related.length + ')' : ''}</summary>
+    <summary><Link2 size={15} aria-hidden="true" /> {label}{related.length ? ' (' + related.length + ')' : ''}</summary>
     {related.length > 0 && <ul className="cognitive-links">{related.map((ref) => {
       const described = describeRecord(data, ref);
       return described && <li key={ref.type + ':' + ref.id}><a href={described.href}>{described.title || 'Sem título'}</a> <small>{described.label}</small></li>;

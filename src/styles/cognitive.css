@@ -62,7 +62,6 @@
 .cognitive-planner { margin-top: var(--space-4); padding-top: var(--space-3); border-top: 1px solid var(--line); }
 .cognitive-timer { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); font-variant-numeric: tabular-nums; font-size: 1.6rem; }
 .cognitive-timer small { font-size: var(--text-control); color: var(--secondary); }
-.cognitive-notebook-links { font-size: var(--text-control); }
 .nw-dashboard .today-checklist > button { margin-top: var(--space-2); }
 .nw-dashboard .nw-focus-card { min-height: 0; }
 .nw-dashboard .nw-focus-content { gap: var(--space-3); }

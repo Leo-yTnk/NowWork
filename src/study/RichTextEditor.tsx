@@ -1,5 +1,5 @@
 import { CircleHelp, Layers } from 'lucide-react';
-import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { EditorContent, useEditor, useEditorState } from '@tiptap/react';
 import { AlignCenter, AlignJustify, AlignLeft, AlignRight, ArrowDown, ArrowLeft, ArrowUp, Bold, Clipboard, Code2, Columns2, Copy, Eraser, Highlighter, IndentDecrease, IndentIncrease, Merge, Rows2, Split,
@@ -49,8 +49,7 @@ function selectionBeforeBlur(view: EditorView): Selection {
     ? new TextSelection(anchor, head) : selection;
 }
 
-export function RichTextEditor({ pageHeading, content, onChange, widthSettings, captureQuestion, createCard }: {
-  pageHeading: ReactNode;
+export function RichTextEditor({ content, onChange, widthSettings, captureQuestion, createCard }: {
   content: JSONContent; onChange: (content: JSONContent) => void; widthSettings: HTMLDivElement | null;
   captureQuestion?: (text: string) => void; createCard?: (text: string) => void;
 }) {
@@ -119,7 +118,7 @@ export function RichTextEditor({ pageHeading, content, onChange, widthSettings, 
     },
   });
 
-  if (!editor || !tools) return pageHeading;
+  if (!editor || !tools) return null;
   const selectionChain = () => {
     const chain = editor.chain();
     const saved = blurredSelection.current;
@@ -444,7 +443,6 @@ export function RichTextEditor({ pageHeading, content, onChange, widthSettings, 
         if (active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement) active.blur();
         else editor.commands.blur();
       }} />
-    {pageHeading}
     {widthSettings && createPortal(pageWidth, widthSettings)}
     <EditorContent editor={editor} className="document-content" data-width={tools.pageWidth}
       style={editorTypographyVariables(data.profile.editorTypography) as CSSProperties} />

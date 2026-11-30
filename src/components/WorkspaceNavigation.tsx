@@ -14,6 +14,7 @@ const destinations = [
 ] as const;
 
 type NotebookNavigation = {
+  title: string;
   sidebarId: string; toggleId: string; pagesOpen: boolean; togglePages: () => void;
   directoryHref: string; openOptions: () => void;
 };
@@ -93,6 +94,7 @@ export function WorkspaceNavigation({ current, search, settings, capture, shortc
           }}><ArrowLeft size={18} /></IconButton>
         <IconButton className="workspace-history-step" label="Avançar" disabled={!history.forward} onClick={() => window.history.forward()}><ArrowRight size={18} /></IconButton>
       </Toolbar>
+      {notebook && <h1 className="workspace-note-title" title={notebook.title}>{notebook.title}</h1>}
       <Toolbar label="Atalhos do NowWork" className="workspace-actions">
         <IconButton label="Captura rápida" aria-haspopup="dialog" aria-keyshortcuts={'Control+Shift+' + shortcut + ' Meta+Shift+' + shortcut} onClick={capture}><Plus size={21} /></IconButton>
         <IconButton label="Buscar no NowWork" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" onClick={search}><Search size={19} /></IconButton>

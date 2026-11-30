@@ -31,7 +31,7 @@
 .notebook-page-list small { font-size: var(--text-caption); color: var(--secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 html:has(.nw-shell[data-notebook-page]) {
-  --note-header-offset: calc(var(--workspace-nav-height) + env(safe-area-inset-top));
+  --note-header-offset: calc(var(--workspace-nav-height) + var(--workspace-note-title-height, 0px) + env(safe-area-inset-top));
 
   scroll-padding-top: calc(var(--note-header-offset) + 60px);
 }
@@ -53,21 +53,7 @@ html:has(.nw-shell[data-notebook-page]) {
 }
 .document-layout[data-pages-open='true'] { grid-template-columns: var(--note-sidebar-width) minmax(0, 1fr); }
 .document-writing-area { min-width: 0; background: var(--editor-canvas); }
-.document-writing-area a { text-decoration: none; }
-.document-page-heading {
-  display: flex;
-  align-items: flex-start;
-  flex-wrap: wrap;
-  gap: var(--space-1) var(--space-4);
-  padding: var(--space-2) var(--space-4);
-}
-.document-page-identity { flex: 1 1 9rem; min-width: 0; overflow-wrap: anywhere; }
-.document-page-identity > a { color: var(--accent); font-size: var(--text-caption); }
-.document-page-identity > a:active { color: var(--ink); }
-.document-page-identity h1 { margin: 0; font: 800 var(--text-body)/1.3 var(--font-heading); }
-.document-page-identity p { margin: 0; }
-.cognitive-notebook-links { min-width: 0; max-width: 100%; }
-.cognitive-notebook-links .cognitive-details { padding-block: 0; }
+.document-writing-area a, .document-page-options .cognitive-links a { text-decoration: none; }
 .note-mobile-actions { display: flex; flex-wrap: wrap; flex: 1; justify-content: center; }
 .note-dock .note-tool-panel .note-insert-actions { display: flex; flex-wrap: wrap; }
 :root:not([data-theme='dark']) .document-content .tiptap > :is(h1, h2, h3, h4, h5, h6):not(:first-child) {

@@ -139,8 +139,9 @@ function AppContent() {
   const reduce = !!systemReduced || app.data.profile.reducedMotion;
   const { route, open, hasSharedTransition } = useWorkspaceRoute(reduce);
   const subject = route.area === 'materias' ? app.data.subjects.find(({ id }) => id === route.subjectId) : undefined;
-  const noteId = route.area === 'materias' && route.view === 'caderno'
-    ? app.data.notes.find((note) => note.subjectId === subject?.id && note.id === route.noteId)?.id : undefined;
+  const note = route.area === 'materias' && route.view === 'caderno'
+    ? app.data.notes.find((note) => note.subjectId === subject?.id && note.id === route.noteId) : undefined;
+  const noteId = note?.id;
   const { visitSubject } = app;
   const subjectId = subject?.id;
   const mobile = useMobileEditor();
@@ -207,8 +208,8 @@ function AppContent() {
       document.getElementById('main-content')?.focus();
     }}>Ir para o conteúdo</a>
     <WorkspaceNavigation current={route.area} search={() => setSheet({ kind: 'search' })} settings={() => setSheet({ kind: 'settings' })} capture={() => openCapture()} shortcut={app.data.cognitive.shortcut}
-      notebook={noteId && subjectId ? {
-        sidebarId, toggleId: sidebarToggleId, pagesOpen,
+      notebook={note && subjectId ? {
+        title: note.title || 'Sem título', sidebarId, toggleId: sidebarToggleId, pagesOpen,
         togglePages: () => pagesOpen ? closePages() : setPagesOpen(true),
         directoryHref: routeHref({ area: 'materias', subjectId, view: 'caderno' }),
         openOptions: () => setOptionsOpen(true),
