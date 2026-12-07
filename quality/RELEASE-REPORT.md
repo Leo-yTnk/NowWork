@@ -7,8 +7,10 @@
 - Baseline SHA:
 - Candidato SHA:
 - Implementador:
-- Revisor independente (identidade e registro):
-- Plano de recuperação:
+- Revisor independente ou verificador automatizado (identidade e registro):
+- Plano de recuperação (checkpoint, comandos, dados e teste de restauração quando aplicável):
+- Decisões autônomas e ajustes de plano:
+- Intervenções humanas excepcionais e justificativa (se houver):
 - Estado: PENDING
 
 ## Requisitos e resultados
@@ -35,7 +37,7 @@ Para cada artefato: ID de mudança/controle, teste e versão, esperado/obtido, b
 
 ## NQI da fase avaliada
 
-| Domínio | Peso | PASS | FAIL | PENDING | INVALID | N/A aprovado | Score |
+| Domínio | Peso | PASS | FAIL | PENDING | INVALID | N/A validado | Score |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | 100 | 15 | | | | | | |
 | 200 | 15 | | | | | | |
@@ -56,7 +58,7 @@ Para cada artefato: ID de mudança/controle, teste e versão, esperado/obtido, b
 
 ## Decisão NQG
 
-| Gate | Estado | Evidência e aprovação |
+| Gate | Estado | Evidência e decisão técnica |
 |---|---|---|
 | G0 Scope | PENDING | |
 | G1 Technical | PENDING | |

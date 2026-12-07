@@ -13,7 +13,7 @@ Espaço de estudos por matéria. Disponível em [GitHub Pages](https://leo-ytnk.
 Os dados ficam no navegador. Depois do primeiro acesso online, o service worker guarda o aplicativo para abrir, editar e salvar localmente mesmo sem conexão. A seção Configurações permite exportar e importar backups JSON. Os registros e backups da versão Brisa são compatíveis com o NowWork no mesmo endereço.
 
 > [!IMPORTANT]
-> **NowWork Quality Framework (NQF 1.0) — norma obrigatória.** Antes de qualquer contribuição, revisão ou alteração, consulte o [NQF](quality/NQF.md) e as [instruções para agentes](AGENTS.md). O NQS estabelece os requisitos, o NQI mede a qualidade e o NQG determina a aprovação. Use o [modelo de relatório de qualidade](quality/RELEASE-REPORT.md) para registrar evidências. Sem evidências, não há aprovação nem publicação.
+> **NowWork Quality Framework (NQF 2.0) — norma obrigatória.** Antes de qualquer contribuição, revisão ou alteração, consulte o [NQF](quality/NQF.md) e as [instruções para agentes](AGENTS.md). O NQS estabelece os requisitos, o NQI mede a qualidade e o NQG determina a aprovação. Use o [modelo de relatório de qualidade](quality/RELEASE-REPORT.md) para registrar evidências. Autonomia por padrão, supervisão por exceção e reversibilidade obrigatória: gates técnicos não exigem aprovações humanas intermediárias. Sem evidências, não há aprovação técnica nem publicação.
 
 ## Componentes do design
 

@@ -1,6 +1,6 @@
-# NowWork Quality Framework (NQF) 1.0
+# NowWork Quality Framework (NQF) 2.0
 
-**Status:** norma interna adotada · 29/11/2026  
+**Status:** norma interna revisada · 07/12/2026  
 **Abrangência:** código, interface, conteúdo, dados, infraestrutura, dependências, documentação e publicação do NowWork.  
 **Autoridade:** mantenedor do projeto. Vigente a partir da integração ao repositório por solicitação do mantenedor. Não constitui certificação externa.
 
@@ -17,10 +17,10 @@ O NQF é composto pelo NQS (requisitos), NQI (medição) e NQG (decisão). Nenhu
 - **SHOULD (S):** requisito de qualidade pontuado; seu descumprimento exige registro, não é automaticamente eliminatório, salvo quando caracteriza uma falha bloqueante.
 - **MAY:** recomendação opcional; não pontua sem ser formalizada em controle.
 - A solicitação específica do mantenedor define o escopo funcional, mas não dispensa controles de integridade, segurança ou honestidade das evidências.
-- Regras específicas do design system e arquitetura aprovados complementam o NQS. Em caso de conflito, documentar e resolver com o mantenedor; não inventar prioridade para contornar uma regra.
+- Regras específicas do design system e arquitetura aprovados complementam o NQS. Em caso de conflito, documentar e resolver autonomamente quando houver solução compatível; escalar apenas conflitos normativos insolúveis.
 - Não confundir ausência de defeitos observados com prova de ausência de todos os defeitos.
 - Não declarar teste, aprovação humana, publicação ou uso de ferramentas que não ocorreram.
-- O mantenedor é responsável pela política e pelas exceções; o implementador é responsável pela execução; o revisor independente examina evidências e riscos; CI executa controles objetivos. Agentes não podem assumir a identidade de um revisor humano.
+- O mantenedor define objetivos, política e exceções; o implementador executa autonomamente; a revisão independente pode ser realizada por outro agente ou por CI para critérios objetivamente verificáveis. Agentes não podem simular identidades ou revisões inexistentes.
 
 ## 2. Ciclo obrigatório de mudança
 
@@ -30,8 +30,8 @@ O NQF é composto pelo NQS (requisitos), NQI (medição) e NQG (decisão). Nenhu
 4. Implementar a menor solução coerente com a arquitetura. Alterar o componente/token canônico antes de criar exceções locais. Evitar mudanças fora do escopo.
 5. Executar verificações estáticas, testes unitários, integração, fluxos reais, regressão visual, segurança e desempenho conforme a matriz. Corrigir e repetir até obter resultado válido. Não mascarar erros nem alterar expectativas apenas para fazer testes passarem.
 6. Emitir relatório com SHA, resultados, artefatos, defeitos restantes, pontuação e decisão proposta. Resultados anteriores ficam inválidos se o código relevante ou o ambiente mudar.
-7. Revisão independente e NQG pré-merge/pré-deploy. Só publicar após aprovação e autorização compatível com a política do repositório.
-8. Validar a versão publicada, conferir SHA/identificador do build, cache/PWA, rotas e fluxos essenciais. Se falhar, registrar incidente, interromper promoção e executar recuperação autorizada.
+7. Validar autonomamente NQG pré-merge/pré-deploy, com revisão independente proporcional ao risco. Publicar quando a demanda autorizar e os controles estiverem satisfeitos, respeitando proteções existentes.
+8. Validar a versão publicada, conferir SHA/identificador do build, cache/PWA, rotas e fluxos essenciais. Se falhar, registrar incidente, interromper promoção e executar recuperação segura já abrangida pela autorização da demanda.
 
 ### 2.1 Risco e extensão mínima
 
@@ -40,9 +40,9 @@ O NQF é composto pelo NQS (requisitos), NQI (medição) e NQG (decisão). Nenhu
 | R0 | Documentação sem efeito executável | Diff, links/referências, regras normativas e CI obrigatório existente |
 | R1 | Correção isolada de componente | Build, tipos/lint aplicáveis, testes afetados, smoke de fluxos essenciais, estados e viewports pertinentes |
 | R2 | Alteração de navegação, design system, editor ou funcionalidade transversal | R1 + regressão integrada, matriz visual completa para áreas afetadas, teclado/toque, acessibilidade, desempenho quando afetado, revisão independente |
-| R3 | Persistência, migração, sincronização, autenticação, PWA/cache, segurança ou reestruturação crítica | R2 + testes de falha, upgrade de versão anterior, recuperação/backup/rollback, inspeção de segurança, revisão humana explícita antes da publicação |
+| R3 | Persistência, migração, sincronização, autenticação, PWA/cache, segurança ou reestruturação crítica | R2 + testes de falha, upgrade de versão anterior, recuperação/backup/rollback, inspeção de segurança, revisão independente reforçada antes da publicação; autorização humana apenas nas exceções da seção 6.4 |
 
-O maior risco identificado governa a mudança. Mudança em testes, snapshots, gates ou políticas não pode ser classificada R0 por ser “só documentação/configuração”. Redução de risco exige justificativa independente. A matriz de aplicabilidade é aprovada antes da implementação; achados novos podem ampliar a matriz.
+O maior risco identificado governa a mudança. Mudança em testes, snapshots, gates ou políticas não pode ser classificada R0 por ser “só documentação/configuração”. Redução de risco exige justificativa independente. A matriz de aplicabilidade é registrada e validada antes da implementação, sem espera por aprovação humana; achados novos podem ampliar a matriz com justificativa.
 
 ## 3. NQS — catálogo de controles
 
@@ -151,7 +151,7 @@ A Diretriz de Animações e Interações Físicas 1.0 é referência subordinada
 |---|---|---|---|
 | 901 | M | Escopo, risco, baseline, matriz de aplicabilidade e critérios de aceitação registrados e revisados. | Relatório versionado |
 | 902 | M | Todos os controles obrigatórios aplicáveis possuem evidência válida para o SHA avaliado. | Manifesto de evidências e resultados CI |
-| 903 | M | Nenhuma aprovação por autodeclaração exclusiva do implementador; revisão independente e autorização humana quando exigida. | Identidade real do revisor, registro CI e decisão |
+| 903 | M | Nenhuma aprovação por autodeclaração exclusiva do implementador; evidência objetiva independente da opinião do executor, revisão proporcional ao risco e autorização humana apenas nas exceções da seção 6.4. | Identidade do revisor ou verificador automatizado, registro CI e decisão |
 | 904 | M | Changelog e versão quando cabíveis, limitações, riscos restantes, instruções de recuperação e impacto documentados. | Changelog, plano de recuperação e relatório |
 | 905 | M | Gates não podem ser contornados via push direto não protegido, workflow skip, rerun seletivo, snapshot regenerado sem revisão ou resultado obsoleto. | Configuração de proteção e logs de execução |
 | 906 | M | Após deploy autorizado, confirmar identidade do artefato publicado e executar smoke no endereço publicado; falha impede declarar release validada. | URL, SHA/build, timestamp e resultados pós-deploy |
@@ -230,10 +230,10 @@ Evidência automática não dispensa inspeção manual de questões não automat
 
 | Gate | Momento | Condições |
 |---|---|---|
-| G0 Scope | Antes da implementação | Escopo, risco, baseline, plano e matriz aprovados |
+| G0 Scope | Antes da implementação | Escopo, risco, baseline, plano de reversão e matriz registrados e validados autonomamente |
 | G1 Technical | Antes da revisão | Build/tipos/lint/testes estáticos, diff e segurança pertinentes |
 | G2 Product | Antes do merge | Testes funcionais/visuais, acessibilidade, regressão, dados e desempenho aplicáveis |
-| G3 Release | Antes de promover para produção | G0–G2 válidos para SHA, NQI e mínimos aprovados, revisão, plano de recuperação e autorização |
+| G3 Release | Antes de promover para produção | G0–G2 válidos para SHA, NQI e mínimos aprovados, revisão proporcional, plano de recuperação e autorização abrangida pela demanda ou excepcional quando exigida |
 | G4 Production | Após deploy | Identidade do build, smoke publicado, cache/upgrade e fluxos pertinentes; falha aciona incidente |
 
 ### 6.1 Defeitos e bloqueios absolutos
@@ -242,7 +242,7 @@ Evidência automática não dispensa inspeção manual de questões não automat
 - P1 alto: fluxo essencial quebrado, falha grave de acessibilidade impedindo uso, regressão relevante, quebra em plataforma suportada, segurança alta explorável. Bloqueia imediatamente.
 - P2 moderado: defeito não essencial com impacto perceptível. Bloqueia se viola MUST, orçamento ou mínimo do NQI; caso contrário exige registro e decisão independente.
 - P3 baixo: acabamento menor ou melhoria opcional. Registrar; não dispensa métricas e requisitos aplicáveis.
-- Independentemente de severidade: teste obrigatório falho ou ausente, evidência inválida, aprovação independente ausente, violação de escopo, gate alterado sem autorização, falha de build ou NQI insuficiente bloqueiam.
+- Independentemente de severidade: teste obrigatório falho ou ausente, evidência inválida, verificação independente exigida ausente, violação de escopo, gate alterado sem autorização, falha de build ou NQI insuficiente bloqueiam.
 
 Defeitos preexistentes não podem ser apagados do relatório. Podem ficar fora do escopo somente se documentados no baseline e não agravados, com revisão independente; riscos P0/P1 conhecidos que afetem a segurança ou a publicação continuam bloqueantes até contenção/correção aprovada.
 
@@ -254,12 +254,26 @@ BLOCKED (falha ou condição não atendida); PENDING (validação obrigatória e
 
 Só o mantenedor pode autorizar exceção explícita, com ID, justificativa, risco, controles envolvidos, mitigação, prazo de expiração, responsável e plano corretivo. Não se pode dispensar evidência honesta, ignorar perda de dados, segurança crítica ou aprovar publicação com risco crítico não contido. Uma publicação excepcional de emergência deve ser registrada como EXCEPTION_RELEASE, não como PASS do NQG; mantém rastreabilidade, revisões possíveis e validação pós-deploy. A exceção não altera o NQI nem o catálogo. Expiradas as condições, o procedimento normal volta a valer.
 
+### 6.4 Autonomia operacional e reversibilidade
+
+A autorização de uma demanda abrange planejamento, investigação, implementação, refatoração, testes, correções, documentação, commits, branches e demais atividades técnicas necessárias e proporcionais ao escopo. Planos e gates são instrumentos de controle, não pedidos de permissão. Não interromper o trabalho para aprovar cada fase ou decisão reversível. O agente pode adaptar o plano e escolher soluções melhores, registrando decisões relevantes e impactos.
+
+Antes de mudanças relevantes, registrar SHA estável, estado inicial e procedimento de rollback; preservar alterações de terceiros, preferir commits atômicos e, quando houver dados ou migrações, utilizar backups recuperáveis e testar restauração em ambiente seguro. Git não substitui backup de dados. Não usar reset destrutivo ou force push como mecanismo padrão de recuperação. O agente pode reverter autonomamente suas próprias alterações quando necessário, sem apagar trabalho alheio.
+
+Gates reprovados iniciam diagnóstico, correção e nova validação, preservando histórico de falhas. PENDING ou BLOCKED impede somente a promoção dependente da evidência ausente, não a execução de atividades independentes. Se uma ferramenta ou revisão necessária estiver indisponível, procurar alternativas equivalentes e entregar o progresso possível sem inventar evidências ou declarar PASS indevido.
+
+Revisão independente significa verificação por outro agente/revisor ou por mecanismo automatizado reproduzível e independente da autodeclaração do implementador, conforme o tipo de controle. Para questões qualitativas não automatizáveis que exijam revisão independente, utilizar outro revisor capaz; não fingir que CI substitui julgamento que não realizou. Nenhuma revisão humana é obrigatória apenas por uma mudança ser R2 ou R3.
+
+Solicitar intervenção humana somente para ações irreversíveis ou destrutivas sobre dados reais, operações financeiras, ampliação material de escopo não autorizada, exceções formais aos requisitos, conflitos insolúveis, permissões externas indispensáveis ou publicação não abrangida pela autorização existente. Nunca contornar proteções da plataforma, expor segredos ou dispensar evidências. Se houver bloqueio, explicar o motivo e continuar as atividades independentes.
+
+A entrega identifica o que foi implementado, validado e publicado, resultados, limitações, decisões e comandos de recuperação. Os limiares NQI, pesos, requisitos MUST, evidências e bloqueios de segurança permanecem inalterados. Esta seção prevalece sobre interpretações de aprovação intermediária em outras normas, sem dispensar verificação técnica.
+
 ## 7. Aplicação aos agentes e CI
 
 - AGENTS.md deve apontar para o NQF, obrigar leitura e relatório; regras de subdiretórios não podem enfraquecê-lo silenciosamente.
 - CI deve verificar build/lint/tipos/testes, controles automatizáveis, manifesto e cálculo do gate. Configurar status final obrigatório que falhe também em casos de jobs obrigatórios ignorados, resultados faltantes ou SHA errado; não depender apenas de um job que possa ser skipped/neutral.
-- Proteger branch principal e ambiente de produção com checks exigidos e revisão conforme risco. Preferir PR com checks obrigatórios e descartar aprovações obsoletas. Push direto somente se o mesmo nível de proteção e evidência puder ser aplicado antes da promoção; preferência por rapidez não dispensa gate. A disponibilidade depende do plano e permissões do GitHub.
-- Separar implementação, revisão e autorização. Um agente revisor independente pode auxiliar; não substitui aprovação humana exigida. O implementador não tem autorização para alterar regras do gate, aprovar sua própria exceção ou publicar sem autorização.
+- Proteger branch principal e ambiente de produção com checks exigidos e revisão conforme risco. Usar PR quando necessário às proteções vigentes, sem impor revisão humana adicional por padrão; descartar aprovações obsoletas. Push direto somente se o mesmo nível de proteção e evidência puder ser aplicado antes da promoção; preferência por rapidez não dispensa gate. A disponibilidade depende do plano e permissões do GitHub.
+- Separar implementação e verificação conforme o risco. Agentes revisores independentes e CI podem validar sem intervenção humana; o implementador não pode aprovar sua própria exceção nem manipular regras para passar. Alterações normativas expressamente solicitadas pelo mantenedor são autorizadas no escopo, sem confirmação adicional.
 - Proteger arquivos normativos, workflows, scripts de gate, matrizes, baselines e testes de regressão contra alterações não revisadas. Verificar que relatório e artefatos correspondem ao mesmo SHA; nunca confiar exclusivamente em JSON autodeclarado pelo agente.
 - Não alterar configurações do repositório sem autorização. Se proteção não existir, relatar lacuna e bloquear promoção conforme política; não alegar enforcement já instalado.
 
@@ -267,7 +281,7 @@ Só o mantenedor pode autorizar exceção explícita, com ID, justificativa, ris
 
 Fase 1: aprovar norma, inventariar repositório e ferramentas existentes, medir baseline e registrar dívidas reais. Fase 2: integrar AGENTS.md, catálogo e relatório; criar testes de fluxos essenciais e gate verificável. Fase 3: adicionar regressão visual, desempenho, acessibilidade e dados conforme risco; habilitar proteção de publicação. Fase 4: realizar auditorias periódicas NQI_product, revisar incidentes e versionar novos controles. Não exigir que um agente invente infraestrutura ou evidências para parecer conforme durante a implantação. Até implementação do gate, a norma é processual e não constitui bloqueio técnico automático.
 
-Mudanças no NQF exigem versão, justificativa, impacto, revisão e aprovação do mantenedor. Revisar após incidentes recorrentes e periodicamente; nunca reduzir critérios apenas para liberar uma versão. Proposta: versionamento semântico da norma, com alteração incompatível de gate como major, adição compatível de controles como minor e correção editorial como patch.
+Mudanças no NQF exigem versão, justificativa, impacto e revisão; solicitação expressa do mantenedor para alterar a política constitui autorização, sem nova confirmação redundante. Revisar após incidentes recorrentes e periodicamente; nunca reduzir critérios apenas para liberar uma versão. Proposta: versionamento semântico da norma, com alteração incompatível de gate como major, adição compatível de controles como minor e correção editorial como patch.
 
 ## 9. Referências
 
