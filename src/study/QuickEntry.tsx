@@ -22,7 +22,8 @@ export function QuickEntry() {
     event.preventDefault();
     const title = draft.title.trim();
     if (!ready || !title) return;
-    addEntry({ ...draft, title, subjectId: subject?.id }, { confirmSaved: true });
+    const { importance, minutes } = draft.kind === 'task' ? draft : freshInput();
+    addEntry({ ...draft, title, subjectId: subject?.id, importance, minutes }, { confirmSaved: true });
     setDraft(freshInput());
     setDateOpen(false);
     event.currentTarget.querySelector('input')?.focus();
@@ -39,7 +40,7 @@ export function QuickEntry() {
     <input className="ds-input" name="title" aria-label="Título do registro" placeholder="Escreva uma tarefa…" maxLength={200}
       value={draft.title} onChange={(event) => change('title', event.target.value)} />
     <Toolbar label="Detalhes do registro" className="nw-quick-tools">
-      <IconButton label={day ? dateLabel + ' · ' + day.split('-').reverse().join('/') : dateLabel}
+      <IconButton label={'Definir ' + dateLabel.toLowerCase() + (day ? ' · ' + day.split('-').reverse().join('/') : '')}
         aria-expanded={dateOpen} aria-controls={dateId} variant={day ? 'secondary' : 'ghost'} onClick={() => setDateOpen(!dateOpen)}>
         <CalendarDays size={18} aria-hidden="true" />
       </IconButton>

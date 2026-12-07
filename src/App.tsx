@@ -31,23 +31,30 @@ import { WorkspaceSearch, TaskForm, SubjectForm } from './study/WorkspacePanels'
 type Sheet = { kind: 'capture'; draft?: CaptureDraft } | { kind: 'note-card'; card: Flashcard; sourceId: string } | { kind: 'settings' | 'break' | 'search' } | { kind: 'task'; subjectId?: string; dueAt?: string | null } | { kind: 'subject'; subject?: Subject };
 
 function useWorkspaceRoute(reduce: boolean) {
-  const [location, setLocation] = useState<{ hash: string; scroll?: number; shared?: { id: string; from: SubjectPlacement } }>(
+  const [location, setLocation] = useState<{
+    hash: string; scroll?: number; focusSubject?: string; shared?: { id: string; from: SubjectPlacement };
+  }>(
     () => ({ hash: window.location.hash }),
   );
   const renderedHash = useRef(location.hash);
+  const requestedHash = useRef(location.hash);
   const movement = useRef<Animation[]>([]);
   const subjectDirectoryScroll = useRef(0);
   useEffect(() => {
     const sync = () => {
       const hash = window.location.hash;
-      if (hash === renderedHash.current) return;
+      if (hash === requestedHash.current) return;
+      requestedHash.current = hash;
       const previousRoute = parseRoute(renderedHash.current);
       const nextRoute = parseRoute(hash);
       const subjectId = sharedSubjectId(previousRoute, nextRoute);
       if (subjectId && previousRoute.area === 'materias' && !previousRoute.subjectId) subjectDirectoryScroll.current = window.scrollY;
       const scroll = subjectId && nextRoute.area === 'materias' && !nextRoute.subjectId ? subjectDirectoryScroll.current : 0;
       const from = !reduce && subjectId ? readSubjectPlacement(subjectId) : undefined;
-      setLocation({ hash, scroll, shared: subjectId && from ? { id: subjectId, from } : undefined });
+      const active = document.activeElement;
+      const focusSubject = active?.matches('.ds-card-button, .subject-directory-link, h1[data-shared-subject]') ? subjectId : undefined;
+      setLocation({ hash, scroll: hash === renderedHash.current ? window.scrollY : scroll, focusSubject,
+        shared: subjectId && from ? { id: subjectId, from } : undefined });
     };
     window.addEventListener('hashchange', sync);
     sync();
@@ -58,6 +65,11 @@ function useWorkspaceRoute(reduce: boolean) {
     renderedHash.current = location.hash;
     window.scrollTo({ top: location.scroll ?? 0, behavior: 'instant' });
     movement.current = location.shared ? moveSharedSubject(location.shared.id, location.shared.from) : [];
+    if (location.focusSubject) {
+      const title = Array.from(document.querySelectorAll<HTMLElement>('[data-shared-part="title"]'))
+        .find((element) => element.dataset.sharedSubject === location.focusSubject);
+      (title?.closest('button') ?? title)?.focus({ preventScroll: true });
+    }
     return () => movement.current.forEach((animation) => animation.cancel());
   }, [location]);
 
@@ -237,7 +249,7 @@ function AppContent() {
             pageControls={{ mobile, pagesOpen, sidebarId, closePages, optionsOpen, closeOptions: () => setOptionsOpen(false) }} />
           : <Stack className="workspace-page">
               <div className="workspace-page-heading">
-                <PageHeading title={subject.title} titleProps={sharedSubjectPart(subject.id, 'title')} icon={<div className="subject-heading-icons">
+                <PageHeading title={subject.title} titleProps={{ ...sharedSubjectPart(subject.id, 'title'), tabIndex: -1 }} icon={<div className="subject-heading-icons">
                   <a className="subject-directory-link" href={routeHref(areas.materias)} draggable={false} aria-label="Todas as matérias" title="Todas as matérias">
                     <ArrowLeft size={18} aria-hidden="true" />
                   </a><SubjectMark subject={subject} shared />

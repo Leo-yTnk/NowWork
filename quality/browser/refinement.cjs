@@ -18,6 +18,9 @@ const fixture = {
   activity: [{ id: 'study', at: now, kind: 'focus', label: 'Estudo de teste', effectiveSeconds: 1200 }],
   subjects: [{ id: 'math', title: 'Matemática', icon: 'calculator', color: 'mint' },
     { id: 'long', title: 'Ciências ambientais e biodiversidade dos ecossistemas', icon: 'flask', color: 'blue' }],
+  notes: [{ id: 'note', title: 'Página de teste', topic: 'Álgebra', subjectId: 'math', blocks: [], updatedAt: now,
+    content: { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Texto inicial', marks: [{ type: 'bold' }] }] }] } }],
+  flashcards: [{ id: 'card', subjectId: 'math', topic: 'Álgebra', front: 'Quanto é 2 + 3?', back: 'Cinco', due: '2026-12-06', interval: 1 }],
   entries: [
     { id: 'today', title: 'Exercício concluído', kind: 'task', status: 'done', completedAt: now },
     { id: 'yesterday', title: 'Lista concluída', kind: 'task', status: 'done', completedAt: '2026-12-06T16:00:00Z' },
@@ -46,7 +49,8 @@ async function listen(server) {
 }
 
 async function start(browser, url, width, height, theme, reducedMotion = 'no-preference') {
-  const page = await browser.newPage({ viewport: { width, height }, colorScheme: theme, reducedMotion, hasTouch: width < 600, timezoneId: 'America/Sao_Paulo' });
+  const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme, reducedMotion, hasTouch: width < 600, timezoneId: 'America/Sao_Paulo' });
+  const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.clock.setFixedTime(new Date(now));
@@ -162,8 +166,16 @@ async function flows(browser, url, evidence) {
   assert.equal(await capture.getByRole('button', { name: 'Adicionar' }).isDisabled(), true);
   assert.deepEqual(await page.locator('.nw-trend-stats .stat-value').allTextContents(), ['1', '2', '1', '20 min']);
   await title.fill('Leitura de teste');
-  await capture.getByRole('button', { name: 'Prazo' }).click();
+  await capture.getByRole('button', { name: 'Definir prazo' }).click();
   await capture.getByLabel('Prazo', { exact: true }).fill('2026-12-07');
+  if (engine === 'chromium') {
+    const classification = capture.getByRole('combobox', { name: 'Classificação' });
+    await classification.tap();
+    await page.getByRole('option', { name: 'Ideia', exact: true }).tap();
+    await capture.getByText(/Ideia · 07\/12\/2026/).waitFor();
+    await classification.tap();
+    await page.getByRole('option', { name: 'Tarefa', exact: true }).tap();
+  }
   const subject = capture.getByRole('combobox', { name: 'Matéria' });
   await subject.focus();
   await page.keyboard.press('Enter');
@@ -199,6 +211,47 @@ async function flows(browser, url, evidence) {
   assert.deepEqual(errors, []);
   evidence.push({ scenario: 'quick entry, reload, keyboard, shared controls, reduced motion', result: 'pass' });
   await page.context().close();
+}
+
+async function editorAndOffline(browser, url, evidence) {
+  const { page, errors } = await start(browser, url, 1440, 900, 'light', 'reduce');
+  try {
+    await page.goto(url + '#/materias/math/caderno');
+    await page.getByRole('combobox', { name: 'Tópico' }).click();
+    await page.getByRole('option', { name: 'Álgebra' }).click();
+    await page.getByRole('link', { name: /Página de teste/ }).click();
+    const editor = page.getByRole('textbox', { name: 'Conteúdo da página' });
+    await editor.locator('strong').filter({ hasText: 'Texto inicial' }).waitFor();
+    await editor.press('End');
+    await editor.press('Enter');
+    await page.keyboard.insertText('A');
+    await page.waitForFunction(() => JSON.parse(localStorage.getItem('brisa-fallback-v1')).notes
+      .some((note) => note.id === 'note' && JSON.stringify(note.content).includes('"text":"A"')));
+    await page.reload();
+    await editor.getByText('A', { exact: true }).waitFor();
+    assert.equal(await editor.locator('strong').first().textContent(), 'Texto inicial');
+    await page.goto(url + '#/materias/math/revisao');
+    await page.getByRole('combobox', { name: 'Revisar por tópico' }).click();
+    await page.getByRole('option', { name: 'Álgebra' }).click();
+    await page.getByRole('button', { name: 'Mostrar resposta' }).click();
+    await page.getByText('Cinco', { exact: true }).waitFor();
+    if (engine === 'chromium') {
+      await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+      await page.context().setOffline(true);
+      await page.goto(url + '#/hoje');
+      await page.reload();
+      const capture = page.getByRole('form', { name: 'Captura rápida de tarefas' });
+      await capture.getByRole('textbox', { name: 'Título do registro' }).fill('Tarefa offline');
+      await capture.getByRole('button', { name: 'Adicionar' }).click();
+      await page.getByText('Registro salvo.', { exact: true }).waitFor();
+      await page.reload();
+      await page.getByRole('link', { name: 'Planejar', exact: true }).click();
+      await page.getByRole('heading', { name: 'Tarefa offline', exact: true }).waitFor();
+      await page.context().setOffline(false);
+    }
+    assert.deepEqual(errors, []);
+    evidence.push({ scenario: 'notebook formatting round-trip, topic filters, review and offline in Chromium', result: 'pass' });
+  } finally { await page.context().close(); }
 }
 
 async function transition(browser, url, evidence) {
@@ -260,8 +313,11 @@ async function run() {
   const browser = await engines[engine].launch();
   const failures = [];
   try {
-    for (const check of [flows, transition, stitching, accessibility, performanceChecks, matrix]) {
-      try { await check(browser, url, evidence, baselineUrl); }
+    for (const check of [flows, editorAndOffline, transition, stitching, accessibility, performanceChecks, matrix]) {
+      try {
+        await check(browser, url, evidence, baselineUrl);
+        console.log('PASS', check.name);
+      }
       catch (error) {
         failures.push(error);
         evidence.push({ scenario: check.name, result: 'fail', error: error.message });
