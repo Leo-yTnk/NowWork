@@ -168,6 +168,7 @@ async function flows(browser, url, evidence) {
   await title.fill('Leitura de teste');
   await capture.getByRole('button', { name: 'Definir prazo' }).click();
   await capture.getByLabel('Prazo', { exact: true }).fill('2026-12-07');
+  assert.equal(await capture.locator('.ds-select-icon-only .ds-select-value').count(), 4);
   assert.equal(await capture.locator('.ds-select-icon-only .ds-select-value:visible').count(), 0);
   if (engine === 'chromium') {
     const classification = capture.getByRole('combobox', { name: 'Classificação' });
