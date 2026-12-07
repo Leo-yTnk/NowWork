@@ -1,0 +1,674 @@
+{
+  "normVersion": "2.0",
+  "normBlob": "bca0fafa3e27e11fd508b76c8a6af91b3b5b5397",
+  "status": "PROPOSED_G0",
+  "domains": [
+    {
+      "id": "100",
+      "name": "Design & Visual Quality",
+      "weight": 15
+    },
+    {
+      "id": "200",
+      "name": "User Experience & Learning",
+      "weight": 15
+    },
+    {
+      "id": "300",
+      "name": "Motion & Interaction",
+      "weight": 10
+    },
+    {
+      "id": "400",
+      "name": "Functional Quality",
+      "weight": 20
+    },
+    {
+      "id": "500",
+      "name": "Technical Quality",
+      "weight": 10
+    },
+    {
+      "id": "600",
+      "name": "Performance & Compatibility",
+      "weight": 10
+    },
+    {
+      "id": "700",
+      "name": "Accessibility",
+      "weight": 5
+    },
+    {
+      "id": "800",
+      "name": "Data & Security",
+      "weight": 10
+    },
+    {
+      "id": "900",
+      "name": "Release Management",
+      "weight": 5
+    }
+  ],
+  "controls": [
+    {
+      "id": "NQS-101",
+      "domain": "100",
+      "type": "M",
+      "proposedGate": "G2",
+      "status": "PENDING",
+      "source": "../NQF.md#3-nqs--catálogo-de-controles",
+      "acceptance": "Usar tokens canônicos de cor, tipografia, espaçamento, raio, elevação, borda e movimento. Sem valores locais divergentes não autorizados.",
+      "evidence": "Diff, inventário de tokens e verificação de estilos computados"
+    },
+    {
+      "id": "NQS-102",
+      "domain": "100",
+      "type": "M",
+      "proposedGate": "G2",
+      "status": "PENDING",
+      "source": "../NQF.md#3-nqs--catálogo-de-controles",
+      "acceptance": "Reutilizar componentes canônicos. Variantes e estados compartilhados são definidos na origem; não duplicar CSS/JS para reproduzi-los.",
+      "evidence": "Mapa componente→uso, diff e testes da variante"
+    },
+    {
+      "id": "NQS-103",
+      "domain": "100",
+      "type": "M",
+      "proposedGate": "G2",
+      "status": "PENDING",
+      "source": "../NQF.md#3-nqs--catálogo-de-controles",
+      "acceptance": "Preservar identidade aprovada, incluindo costura nos cards elegíveis, consistência do contorno e estados de interação, sem bordas duplas indevidas.",
+      "evidence": "Capturas claro/escuro e estados relevantes; comparação com referência"
+    },
+    {
+      "id": "NQS-104",
+      "domain": "100",
+      "type": "M",
+      "proposedGate": "G2",
+      "status": "PENDING",
+      "source": "../NQF.md#3-nqs--catálogo-de-controles",
+      "acceptance": "Layout adaptável sem sobreposição, truncamento indevido, distorção, salto não intencional ou overflow horizontal da página; áreas roláveis intencionais são permitidas.",
+      "evidence": "Capturas e asserções geométricas por viewport"
+    },
+    {
+      "id": "NQS-105",
+      "domain": "100",
+      "type": "M",
+      "proposedGate": "G2",
+      "status": "PENDING",
+      "source": "../NQF.md#3-nqs--catálogo-de-controles",
+      "acceptance": "Validar contraste, legibilidade, hierarquia, foco e estados normal, hover quando disponível, pressed, selected, disabled, loading, erro e vazio quando aplicáveis.",
+      "evidence": "Matriz de estados, capturas e testes de contraste"
+    },
+    {
+      "id": "NQS-106",
+      "domain": "100",
+      "type": "S",
+      "proposedGate": "G2",
+      "status": "PENDING",
+      "source": "../NQF.md#3-nqs--catálogo-de-controles",
+      "acceptance": "Otimizar alinhamento, ritmo visual e densidade; evitar níveis redundantes de containers, ornamentos e textos.",
+      "evidence": "Revisão visual com anotações antes/depois"
+    },
+    {
+      "id": "NQS-107",
+      "domain": "100",
+      "type": "S",
+      "proposedGate": "G2",
+      "status": "PENDING",
+      "source": "../NQF.md#3-nqs--catálogo-de-controles",
+      "acceptance": "Demonstrar coerência entre telas com componentes equivalentes e preservar referências visuais já aprovadas.",
+      "evidence": "Comparativo de telas e revisão independente"
+    },
+    {
+      "id": "NQS-201",
+      "domain": "200",
+      "type": "M",
+      "proposedGate": "G2",
+      "status": "PENDING",
+      "source": "../NQF.md#3-nqs--catálogo-de-controles",
+      "acceptance": "Preservar as áreas Hoje, Planejar, Matérias e Estudar e seus fluxos principais, salvo mudança explícita autorizada.",
+      "evidence": "Teste de navegação e mapa de rotas"
+    },
+    {
+      "id": "NQS-202",
+      "domain": "200",
+      "type": "M",
+      "proposedGate": "G2",
+      "status": "PENDING",
+      "source": "../NQF.md#3-nqs--catálogo-de-controles",
+      "acceptance": "Toda ação relevante tem feedback, estado de progresso quando necessário e tratamento de erro acionável; não exibir sucesso falso.",
+      "evidence": "Testes de sucesso, erro e latência"
+    },
+    {
+      "id": "NQS-203",
+      "domain": "200",
+      "type": "M",
+      "proposedGate": "G2",
+      "status": "PENDING",
+      "source": "../NQF.md#3-nqs--catálogo-de-controles",
+      "acceptance": "Ações destrutivas exigem confirmação proporcional ou desfazer confiável quando reversível; não perder edições não salvas silenciosamente.",
+      "evidence": "Cenários de confirmação/cancelamento/desfazer"
+    },
+    {
+      "id": "NQS-204",
+      "domain": "200",
+      "type": "M",
+      "proposedGate": "G2",
+      "status": "PENDING",
+      "source": "../NQF.md#3-nqs--catálogo-de-controles",
+      "acceptance": "Navegação respeita voltar/avançar, links diretos, recarga e posição/foco quando pertinente. Sem armadilhas de navegação.",
+      "evidence": "E2E de histórico, deep link e recarga"
+    },
+    {
+      "id": "NQS-205",
+      "domain": "200",
+      "type": "M",
+      "proposedGate": "G2",
+      "status": "PENDING",
+      "source": "../NQF.md#3-nqs--catálogo-de-controles",
+      "acceptance": "Alterações educacionais preservam conteúdo e objetivos de aprendizagem; não inventar fontes, respostas ou resultados; validar gabaritos e regras alteradas.",
+      "evidence": "Revisão de conteúdo, casos de cálculo e fontes quando pertinentes"
+    },
+    {
+      "id": "NQS-206",
+      "domain": "200",
+      "type": "S",
+      "proposedGate": "G2",
+      "status": "PENDING",
+      "source": "../NQF.md#3-nqs--catálogo-de-controles",
+      "acceptance": "Não aumentar etapas obrigatórias em fluxos existentes sem justificativa; comparar ações, tempo e decisões do usuário antes/depois.",
+      "evidence": "Roteiro cronometrado e contagem de ações"
+    },
+    {
+      "id": "NQS-207",
+      "domain": "200",
+      "type": "S",
+      "proposedGate": "G2",
+      "status": "PENDING",
+      "source": "../NQF.md#3-nqs--catálogo-de-controles",
+      "acceptance": "Reduzir carga cognitiva extrínseca com hierarquia, agrupamento, ações claras e redução de tarefas administrativas redundantes.",
+      "evidence": "Avaliação heurística, roteiro e limitações registradas"
+    },
+    {
+      "id": "NQS-301",
+      "domain": "300",
+      "type": "M",
+      "proposedGate": "G2",
+      "status": "PENDING",
+      "source": "../NQF.md#3-nqs--catálogo-de-controles",
+      "acceptance": "Preservar continuidade espacial e identidade visual nas transições elegíveis; elementos compartilhados não devem aparecer duplicados ao usuário nem teleportar sem necessidade.",
+      "evidence": "Gravação de ida e volta; inspeção quadro a quadro quando necessário"
+    },
+    {
+      "id": "NQS-302",
+      "domain": "300",
+      "type": "M",
+      "proposedGate": "G2",
+      "status": "PENDING",
+      "source": "../NQF.md#3-nqs--catálogo-de-controles",
+      "acceptance": "Animações interativas são interrompíveis e reversíveis quando aplicável; novo gesto parte do estado atual sem espera artificial.",
+      "evidence": "Teste de interação rápida/reversa durante a animação"
+    },
+    {
+      "id": "NQS-303",
+      "domain": "300",
+      "type": "M",
+      "proposedGate": "G2",
+      "status": "PENDING",
+      "source": "../NQF.md#3-nqs--catálogo-de-controles",
+      "acceptance": "Gestos diretos seguem o apontador, respeitam áreas seguras, não bloqueiam rolagem normal e possuem alternativa acessível.",
+      "evidence": "Testes toque/mouse/teclado e limites"
+    },
+    {
+      "id": "NQS-304",
+      "domain": "300",
+      "type": "M",
+      "proposedGate": "G2",
+      "status": "PENDING",
+      "source": "../NQF.md#3-nqs--catálogo-de-controles",
+      "acceptance": "Respeitar prefers-reduced-motion; manter o resultado funcional sem parallax, oscilações ou deslocamentos desnecessários.",
+      "evidence": "Teste automatizado da preferência e gravação"
+    },
+    {
+      "id": "NQS-305",
+      "domain": "300",
+      "type": "M",
+      "proposedGate": "G2",
+      "status": "PENDING",
+      "source": "../NQF.md#3-nqs--catálogo-de-controles",
+      "acceptance": "Não deformar texto/ícones, congelar ações, causar oscilações prolongadas nem criar animação contínua sem necessidade.",
+      "evidence": "Gravação, trace e cenários de interrupção"
+    },
+    {
+      "id": "NQS-306",
+      "domain": "300",
+      "type": "S",
+      "proposedGate": "G2",
+      "status": "PENDING",
+      "source": "../NQF.md#3-nqs--catálogo-de-controles",
+      "acceptance": "Preferir transform/opacity e técnicas eficientes; comparar frame pacing e tarefas longas sob ambiente documentado. Buscar 60 FPS em dispositivo capaz, sem prometer taxa fixa universal.",
+      "evidence": "Trace de desempenho e comparação com baseline"
+    },
+    {
+      "id": "NQS-307",
+      "domain": "300",
+      "type": "S",
+      "proposedGate": "G2",
+      "status": "PENDING",
+      "source": "../NQF.md#3-nqs--catálogo-de-controles",
+      "acceptance": "Calibrar molas, resistência progressiva, duração e aceleração conforme a diretriz; justificar exceções com evidência visual.",
+      "evidence": "Parâmetros, gravação e avaliação comparativa"
+    },
+    {
+      "id": "NQS-401",
+      "domain": "400",
+      "type": "M",
+      "proposedGate": "G2",
+      "status": "PENDING",
+      "source": "../NQF.md#3-nqs--catálogo-de-controles",
+      "acceptance": "Todos os critérios de aceitação explícitos passam, inclusive casos limites e estados alternativos.",
+      "evidence": "Matriz requisito→teste→resultado"
+    },
+    {
+      "id": "NQS-402",
+      "domain": "400",
+      "type": "M",
+      "proposedGate": "G2",
+      "status": "PENDING",
+      "source": "../NQF.md#3-nqs--catálogo-de-controles",
+      "acceptance": "Defeitos corrigidos têm teste de regressão quando automatizável; demonstrar falha no baseline e sucesso após correção ou justificar por que não foi possível reproduzir.",
+      "evidence": "Teste e logs antes/depois"
+    },
+    {
+      "id": "NQS-403",
+      "domain": "400",
+      "type": "M",
+      "proposedGate": "G2",
+      "status": "PENDING",
+      "source": "../NQF.md#3-nqs--catálogo-de-controles",
+      "acceptance": "Fluxos críticos existentes continuam funcionando: navegação, criação/edição/remoção de conteúdo, tarefas e revisão conforme funções presentes.",
+      "evidence": "Smoke E2E e testes afetados"
+    },
+    {
+      "id": "NQS-404",
+      "domain": "400",
+      "type": "M",
+      "proposedGate": "G2",
+      "status": "PENDING",
+      "source": "../NQF.md#3-nqs--catálogo-de-controles",
+      "acceptance": "Estados vazio, carregando, erro, offline e recuperação são tratados quando pertinentes.",
+      "evidence": "Simulação dos estados e resultado esperado"
+    },
+    {
+      "id": "NQS-405",
+      "domain": "400",
+      "type": "M",
+      "proposedGate": "G2",
+      "status": "PENDING",
+      "source": "../NQF.md#3-nqs--catálogo-de-controles",
+      "acceptance": "Entradas inválidas, concorrência, toques repetidos, ações interrompidas e recarga não criam corrupção, duplicação ou inconsistência.",
+      "evidence": "Casos negativos e de concorrência pertinentes"
+    },
+    {
+      "id": "NQS-406",
+      "domain": "400",
+      "type": "M",
+      "proposedGate": "G2",
+      "status": "PENDING",
+      "source": "../NQF.md#3-nqs--catálogo-de-controles",
+      "acceptance": "Editor preserva formatação, seleção e conteúdo em serialização/recarga, colagem e operações relevantes quando afetado.",
+      "evidence": "Round-trip de documentos e E2E do editor"
+    },
+    {
+      "id": "NQS-407",
+      "domain": "400",
+      "type": "S",
+      "proposedGate": "G2",
+      "status": "PENDING",
+      "source": "../NQF.md#3-nqs--catálogo-de-controles",
+      "acceptance": "Aumentar cobertura de casos relevantes sem testes frágeis, redundantes ou dependentes de tempos arbitrários.",
+      "evidence": "Diff de testes e relatório de cobertura pertinente"
+    },
+    {
+      "id": "NQS-501",
+      "domain": "500",
+      "type": "M",
+      "proposedGate": "G1",
+      "status": "PENDING",
+      "source": "../NQF.md#3-nqs--catálogo-de-controles",
+      "acceptance": "Build de produção, tipos, lint e testes configurados obrigatórios passam. Não introduzir novos avisos relevantes sem resolução.",
+      "evidence": "Comandos, códigos de saída e logs"
+    },
+    {
+      "id": "NQS-502",
+      "domain": "500",
+      "type": "M",
+      "proposedGate": "G1",
+      "status": "PENDING",
+      "source": "../NQF.md#3-nqs--catálogo-de-controles",
+      "acceptance": "Respeitar arquitetura existente; separar domínio, dados e apresentação; não introduzir duplicação ou dependência circular injustificada.",
+      "evidence": "Diff, inspeção de arquitetura e teste quando disponível"
+    },
+    {
+      "id": "NQS-503",
+      "domain": "500",
+      "type": "M",
+      "proposedGate": "G1",
+      "status": "PENDING",
+      "source": "../NQF.md#3-nqs--catálogo-de-controles",
+      "acceptance": "Não desabilitar regras, testes, checagens ou tratamento de erros para obter aprovação; alterações legítimas nessas regras exigem revisão independente.",
+      "evidence": "Diff de configs, testes e workflows"
+    },
+    {
+      "id": "NQS-504",
+      "domain": "500",
+      "type": "M",
+      "proposedGate": "G1",
+      "status": "PENDING",
+      "source": "../NQF.md#3-nqs--catálogo-de-controles",
+      "acceptance": "Dependências novas possuem justificativa, licença compatível, análise de segurança e impacto de tamanho; lockfile coerente.",
+      "evidence": "Diff de dependências e relatórios pertinentes"
+    },
+    {
+      "id": "NQS-505",
+      "domain": "500",
+      "type": "M",
+      "proposedGate": "G1",
+      "status": "PENDING",
+      "source": "../NQF.md#3-nqs--catálogo-de-controles",
+      "acceptance": "Nenhum segredo, dado pessoal real, debug sensível ou artefato desnecessário entra no commit.",
+      "evidence": "Inspeção do diff e secret scanning"
+    },
+    {
+      "id": "NQS-506",
+      "domain": "500",
+      "type": "S",
+      "proposedGate": "G1",
+      "status": "PENDING",
+      "source": "../NQF.md#3-nqs--catálogo-de-controles",
+      "acceptance": "Código legível, com nomes claros, tipos úteis, responsabilidades delimitadas e comentários apenas quando acrescentam contexto.",
+      "evidence": "Revisão de código"
+    },
+    {
+      "id": "NQS-507",
+      "domain": "500",
+      "type": "S",
+      "proposedGate": "G1",
+      "status": "PENDING",
+      "source": "../NQF.md#3-nqs--catálogo-de-controles",
+      "acceptance": "Reduzir dívida técnica no escopo sem refatoração expansiva; manter documentação arquitetural atualizada quando pertinente.",
+      "evidence": "Diff e registro de dívida"
+    },
+    {
+      "id": "NQS-601",
+      "domain": "600",
+      "type": "M",
+      "proposedGate": "G2",
+      "status": "PENDING",
+      "source": "../NQF.md#3-nqs--catálogo-de-controles",
+      "acceptance": "Fluxos afetados não introduzem regressão de desempenho material em cenário controlado, conforme orçamento da seção 5.",
+      "evidence": "Medições repetidas baseline/candidato"
+    },
+    {
+      "id": "NQS-602",
+      "domain": "600",
+      "type": "M",
+      "proposedGate": "G2",
+      "status": "PENDING",
+      "source": "../NQF.md#3-nqs--catálogo-de-controles",
+      "acceptance": "Não introduzir travamentos, loop de renderização, vazamentos demonstráveis ou trabalho desnecessário na thread principal.",
+      "evidence": "Trace, teste repetido de navegação e interação"
+    },
+    {
+      "id": "NQS-603",
+      "domain": "600",
+      "type": "M",
+      "proposedGate": "G2",
+      "status": "PENDING",
+      "source": "../NQF.md#3-nqs--catálogo-de-controles",
+      "acceptance": "Compatibilidade com navegadores e classes de dispositivo da matriz aplicável; distinguir emulação de teste real.",
+      "evidence": "Relatório por navegador/viewport/dispositivo"
+    },
+    {
+      "id": "NQS-604",
+      "domain": "600",
+      "type": "M",
+      "proposedGate": "G2",
+      "status": "PENDING",
+      "source": "../NQF.md#3-nqs--catálogo-de-controles",
+      "acceptance": "Sem novos erros não tratados de console, falhas de recursos essenciais ou requisições indevidas em fluxos validados.",
+      "evidence": "Logs de console e rede, allowlist de problemas conhecidos"
+    },
+    {
+      "id": "NQS-605",
+      "domain": "600",
+      "type": "S",
+      "proposedGate": "G2",
+      "status": "PENDING",
+      "source": "../NQF.md#3-nqs--catálogo-de-controles",
+      "acceptance": "Perseguir LCP ≤ 2,5 s, INP ≤ 200 ms e CLS ≤ 0,1 no p75 em dados de campo separados por mobile/desktop; laboratório é proxy, não comprovação de campo.",
+      "evidence": "Dados de campo quando disponíveis, ou estado pendente explícito"
+    },
+    {
+      "id": "NQS-606",
+      "domain": "600",
+      "type": "S",
+      "proposedGate": "G2",
+      "status": "PENDING",
+      "source": "../NQF.md#3-nqs--catálogo-de-controles",
+      "acceptance": "Otimizar bundle, recursos, carregamento inicial, cache e renderizações sem prejudicar acessibilidade ou funcionalidade.",
+      "evidence": "Relatório de tamanho e perfil comparativo"
+    },
+    {
+      "id": "NQS-701",
+      "domain": "700",
+      "type": "M",
+      "proposedGate": "G2",
+      "status": "PENDING",
+      "source": "../NQF.md#3-nqs--catálogo-de-controles",
+      "acceptance": "Meta WCAG 2.2 AA: fluxos alterados passam nos critérios A/AA aplicáveis; não alegar conformidade integral sem avaliação integral.",
+      "evidence": "Matriz de critérios, auditoria automática e revisão manual"
+    },
+    {
+      "id": "NQS-702",
+      "domain": "700",
+      "type": "M",
+      "proposedGate": "G2",
+      "status": "PENDING",
+      "source": "../NQF.md#3-nqs--catálogo-de-controles",
+      "acceptance": "Todas as ações essenciais acessíveis por teclado, ordem de foco lógica e foco visível; estilizar foco em vez de removê-lo.",
+      "evidence": "Roteiro Tab/Shift+Tab/Enter/Escape"
+    },
+    {
+      "id": "NQS-703",
+      "domain": "700",
+      "type": "M",
+      "proposedGate": "G2",
+      "status": "PENDING",
+      "source": "../NQF.md#3-nqs--catálogo-de-controles",
+      "acceptance": "Controles têm nome, papel e estado acessíveis; sem ícones sem rótulo acessível, armadilhas ou anúncios enganosos.",
+      "evidence": "Árvore de acessibilidade e teste manual"
+    },
+    {
+      "id": "NQS-704",
+      "domain": "700",
+      "type": "M",
+      "proposedGate": "G2",
+      "status": "PENDING",
+      "source": "../NQF.md#3-nqs--catálogo-de-controles",
+      "acceptance": "Contraste mínimo aplicável: 4,5:1 para texto normal, 3:1 para texto grande e componentes visuais relevantes, respeitadas as exceções WCAG.",
+      "evidence": "Medição em ambos os temas e estados"
+    },
+    {
+      "id": "NQS-705",
+      "domain": "700",
+      "type": "M",
+      "proposedGate": "G2",
+      "status": "PENDING",
+      "source": "../NQF.md#3-nqs--catálogo-de-controles",
+      "acceptance": "Alvos de toque seguem WCAG 2.2 AA (24×24 CSS px ou exceção válida); referência interna de 44×44 para ações principais quando viável. Reflow a 320 CSS px, zoom de texto e ausência de bloqueio de gestos essenciais.",
+      "evidence": "Medição, zoom/reflow e testes de interação"
+    },
+    {
+      "id": "NQS-706",
+      "domain": "700",
+      "type": "S",
+      "proposedGate": "G2",
+      "status": "PENDING",
+      "source": "../NQF.md#3-nqs--catálogo-de-controles",
+      "acceptance": "Testar com leitor de tela representativo e refinar feedback de erros/atualizações dinâmicas; registrar limitações de cobertura.",
+      "evidence": "Roteiro VoiceOver/NVDA ou equivalente"
+    },
+    {
+      "id": "NQS-801",
+      "domain": "800",
+      "type": "M",
+      "proposedGate": "G2",
+      "status": "PENDING",
+      "source": "../NQF.md#3-nqs--catálogo-de-controles",
+      "acceptance": "Dados existentes preservados em edição, recarga, upgrade e falha; validar com fixtures sintéticas representativas.",
+      "evidence": "Comparação antes/depois de dados, round-trip"
+    },
+    {
+      "id": "NQS-802",
+      "domain": "800",
+      "type": "M",
+      "proposedGate": "G2",
+      "status": "PENDING",
+      "source": "../NQF.md#3-nqs--catálogo-de-controles",
+      "acceptance": "PWA/offline, cache e atualização não apagam dados ou impedem recuperação; quando afetados, testar versões anterior e candidata e reconexão.",
+      "evidence": "E2E offline/reload/upgrade/reconnect"
+    },
+    {
+      "id": "NQS-803",
+      "domain": "800",
+      "type": "M",
+      "proposedGate": "G2",
+      "status": "PENDING",
+      "source": "../NQF.md#3-nqs--catálogo-de-controles",
+      "acceptance": "Migrações têm estratégia de backup, recuperação e compatibilidade; rollback de código sozinho não é recuperação de dados.",
+      "evidence": "Teste de migração e restauração em ambiente seguro"
+    },
+    {
+      "id": "NQS-804",
+      "domain": "800",
+      "type": "M",
+      "proposedGate": "G3",
+      "status": "PENDING",
+      "source": "../NQF.md#3-nqs--catálogo-de-controles",
+      "acceptance": "Autenticação/autorização quando presentes: impedir acesso indevido, vazamento entre contas e confiança exclusiva no cliente para decisões do servidor.",
+      "evidence": "Testes de acesso permitido/negado e inspeção"
+    },
+    {
+      "id": "NQS-805",
+      "domain": "800",
+      "type": "M",
+      "proposedGate": "G2",
+      "status": "PENDING",
+      "source": "../NQF.md#3-nqs--catálogo-de-controles",
+      "acceptance": "Sanitizar entradas e saídas conforme contexto, impedir execução não autorizada de HTML/script, proteger segredos e validar dependências.",
+      "evidence": "Casos negativos, análise de segurança e diff"
+    },
+    {
+      "id": "NQS-806",
+      "domain": "800",
+      "type": "M",
+      "proposedGate": "G1",
+      "status": "PENDING",
+      "source": "../NQF.md#3-nqs--catálogo-de-controles",
+      "acceptance": "Não introduzir ou manter no escopo vulnerabilidades críticas/altas confirmadas e exploráveis sem mitigação validada; achados incertos exigem triagem independente.",
+      "evidence": "Scanner, triagem, evidência de mitigação"
+    },
+    {
+      "id": "NQS-807",
+      "domain": "800",
+      "type": "M",
+      "proposedGate": "G2",
+      "status": "PENDING",
+      "source": "../NQF.md#3-nqs--catálogo-de-controles",
+      "acceptance": "Minimizar dados coletados; não registrar conteúdo pessoal em evidências, logs, analytics ou screenshots sem autorização e proteção apropriada.",
+      "evidence": "Inspeção de fluxos e dados sintéticos"
+    },
+    {
+      "id": "NQS-808",
+      "domain": "800",
+      "type": "S",
+      "proposedGate": "G2",
+      "status": "PENDING",
+      "source": "../NQF.md#3-nqs--catálogo-de-controles",
+      "acceptance": "Melhorar resiliência e diagnóstico seguro de falhas, sem ampliar a coleta de dados desnecessariamente.",
+      "evidence": "Testes de recuperação e revisão de privacidade"
+    },
+    {
+      "id": "NQS-901",
+      "domain": "900",
+      "type": "M",
+      "proposedGate": "G0",
+      "status": "PENDING",
+      "source": "../NQF.md#3-nqs--catálogo-de-controles",
+      "acceptance": "Escopo, risco, baseline, matriz de aplicabilidade e critérios de aceitação registrados e revisados.",
+      "evidence": "Relatório versionado"
+    },
+    {
+      "id": "NQS-902",
+      "domain": "900",
+      "type": "M",
+      "proposedGate": "G3",
+      "status": "PENDING",
+      "source": "../NQF.md#3-nqs--catálogo-de-controles",
+      "acceptance": "Todos os controles obrigatórios aplicáveis possuem evidência válida para o SHA avaliado.",
+      "evidence": "Manifesto de evidências e resultados CI"
+    },
+    {
+      "id": "NQS-903",
+      "domain": "900",
+      "type": "M",
+      "proposedGate": "G3",
+      "status": "PENDING",
+      "source": "../NQF.md#3-nqs--catálogo-de-controles",
+      "acceptance": "Nenhuma aprovação por autodeclaração exclusiva do implementador; evidência objetiva independente da opinião do executor, revisão proporcional ao risco e autorização humana apenas nas exceções da seção 6.4.",
+      "evidence": "Identidade do revisor ou verificador automatizado, registro CI e decisão"
+    },
+    {
+      "id": "NQS-904",
+      "domain": "900",
+      "type": "M",
+      "proposedGate": "G3",
+      "status": "PENDING",
+      "source": "../NQF.md#3-nqs--catálogo-de-controles",
+      "acceptance": "Changelog e versão quando cabíveis, limitações, riscos restantes, instruções de recuperação e impacto documentados.",
+      "evidence": "Changelog, plano de recuperação e relatório"
+    },
+    {
+      "id": "NQS-905",
+      "domain": "900",
+      "type": "M",
+      "proposedGate": "G3",
+      "status": "PENDING",
+      "source": "../NQF.md#3-nqs--catálogo-de-controles",
+      "acceptance": "Gates não podem ser contornados via push direto não protegido, workflow skip, rerun seletivo, snapshot regenerado sem revisão ou resultado obsoleto.",
+      "evidence": "Configuração de proteção e logs de execução"
+    },
+    {
+      "id": "NQS-906",
+      "domain": "900",
+      "type": "M",
+      "proposedGate": "G4",
+      "status": "PENDING",
+      "source": "../NQF.md#3-nqs--catálogo-de-controles",
+      "acceptance": "Após deploy autorizado, confirmar identidade do artefato publicado e executar smoke no endereço publicado; falha impede declarar release validada.",
+      "evidence": "URL, SHA/build, timestamp e resultados pós-deploy"
+    },
+    {
+      "id": "NQS-907",
+      "domain": "900",
+      "type": "S",
+      "proposedGate": "G3",
+      "status": "PENDING",
+      "source": "../NQF.md#3-nqs--catálogo-de-controles",
+      "acceptance": "Evidências organizadas, reproduzíveis e úteis à próxima manutenção; defeitos recorrentes geram controles preventivos.",
+      "evidence": "Relatório de evidências e registro de ações"
+    }
+  ]
+}
