@@ -1,7 +1,8 @@
 const assert = require('node:assert/strict');
 const { createServer } = require('node:http');
-const { readFile, mkdir, writeFile } = require('node:fs/promises');
+const { readFile, mkdir, readdir, writeFile } = require('node:fs/promises');
 const { extname, join } = require('node:path');
+const { gzipSync } = require('node:zlib');
 const { chromium, firefox, webkit } = require('playwright');
 const { AxeBuilder } = require('@axe-core/playwright');
 
@@ -24,11 +25,11 @@ const fixture = {
   ],
 };
 
-const server = createServer(async (request, response) => {
+const serve = (directory) => createServer(async (request, response) => {
   try {
     const path = new URL(request.url, 'http://localhost').pathname;
     if (!path.startsWith('/NowWork/')) throw Error();
-    const file = join(process.cwd(), 'dist', path.slice('/NowWork/'.length) || 'index.html');
+    const file = join(directory, path.slice('/NowWork/'.length) || 'index.html');
     const body = await readFile(file);
     response.writeHead(200, { 'Content-Type': mime[extname(file)] || 'application/octet-stream' });
     response.end(body);
@@ -37,6 +38,12 @@ const server = createServer(async (request, response) => {
     response.end();
   }
 });
+const candidate = serve('dist');
+const baseline = serve('baseline/dist');
+async function listen(server) {
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  return 'http://127.0.0.1:' + server.address().port + '/NowWork/';
+}
 
 async function start(browser, url, width, height, theme, reducedMotion = 'no-preference') {
   const page = await browser.newPage({ viewport: { width, height }, colorScheme: theme, reducedMotion, hasTouch: width < 600, timezoneId: 'America/Sao_Paulo' });
@@ -55,21 +62,96 @@ async function noOverflow(page) {
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
 }
 
-async function matrix(browser, url, evidence) {
+async function matrix(browser, url, evidence, baselineUrl) {
   for (const [width, height] of viewports) for (const theme of ['light', 'dark']) {
-    const { page, errors } = await start(browser, url, width, height, theme);
     const suffix = width + 'x' + height + '-' + theme;
-    try {
-      await noOverflow(page);
-      await page.screenshot({ path: join(output, 'hoje-' + suffix + '.png') });
-      await page.getByRole('link', { name: 'Matérias', exact: true }).click();
-      await page.getByRole('heading', { name: 'Matérias', exact: true }).waitFor();
-      await noOverflow(page);
-      await page.screenshot({ path: join(output, 'materias-' + suffix + '.png') });
-      assert.deepEqual(errors, []);
-      evidence.push({ scenario: 'viewports', width, height, theme, result: 'pass' });
-    } finally { await page.context().close(); }
+    for (const [build, address] of [['baseline', baselineUrl], ['candidate', url]]) {
+      const { page, errors } = await start(browser, address, width, height, theme, 'reduce');
+      try {
+        if (build === 'candidate') await noOverflow(page);
+        await page.screenshot({ path: join(output, build, 'hoje-' + suffix + '.png') });
+        await page.getByRole('link', { name: 'Matérias', exact: true }).click();
+        await page.getByRole('heading', { name: 'Matérias', exact: true }).waitFor();
+        if (build === 'candidate') await noOverflow(page);
+        await page.screenshot({ path: join(output, build, 'materias-' + suffix + '.png') });
+        assert.deepEqual(errors, []);
+        evidence.push({ scenario: 'viewports', build, width, height, theme, result: 'pass' });
+      } finally { await page.context().close(); }
+    }
   }
+}
+
+async function stitching(browser, url, evidence) {
+  const { page } = await start(browser, url, 390, 844, 'dark');
+  const observed = await page.evaluate(async () => {
+    const nav = document.querySelector('.workspace-primary [href="#/hoje"]');
+    location.hash = '#/planejar/agenda';
+    while (document.querySelector('.nw-welcome')) await new Promise(requestAnimationFrame);
+    nav.click();
+    const result = [];
+    const stop = performance.now() + 400;
+    while (performance.now() < stop) {
+      await new Promise(requestAnimationFrame);
+      const card = document.querySelector('.today-checklist');
+      if (!card) continue;
+      const stitch = getComputedStyle(card, '::after');
+      result.push([stitch.borderTopWidth, stitch.borderTopStyle, stitch.borderTopColor, stitch.borderTopLeftRadius,
+        getComputedStyle(card.parentElement).opacity, getComputedStyle(card.parentElement).filter]);
+    }
+    return result;
+  });
+  assert.ok(observed.length >= 2);
+  assert.ok(observed[0][1] === 'dashed' && parseFloat(observed[0][0]) > 0);
+  for (const frame of observed) assert.deepEqual(frame, observed[0]);
+  assert.deepEqual(observed[0].slice(-2), ['1', 'none']);
+  await writeFile(join(output, 'stitch.json'), JSON.stringify(observed, null, 2));
+  await page.context().close();
+  evidence.push({ scenario: 'stitch first frame and after settle', result: 'pass' });
+}
+
+const median = (values) => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)];
+async function performanceChecks(browser, url, evidence, baselineUrl) {
+  if (engine !== 'chromium') return;
+  async function sample(address, width, height) {
+    const context = await browser.newContext({ viewport: { width, height }, serviceWorkers: 'block' });
+    try {
+      const page = await context.newPage();
+      const client = await context.newCDPSession(page);
+      await client.send('Emulation.setCPUThrottlingRate', { rate: 2 });
+      await page.goto(address);
+      const cold = await page.evaluate(() => performance.getEntriesByType('navigation')[0].loadEventEnd);
+      await page.reload();
+      const warm = await page.evaluate(() => performance.getEntriesByType('navigation')[0].loadEventEnd);
+      assert.ok(cold > 0 && warm > 0);
+      return { cold, warm };
+    } finally { await context.close(); }
+  }
+  const results = [];
+  for (const [width, height] of [[390, 844], [1440, 900]]) {
+    const samples = { baseline: [], candidate: [] };
+    for (let count = 0; count < 5; count++) {
+      samples.baseline.push(await sample(baselineUrl, width, height));
+      samples.candidate.push(await sample(url, width, height));
+    }
+    for (const metric of ['cold', 'warm']) {
+      const from = median(samples.baseline.map((run) => run[metric]));
+      const to = median(samples.candidate.map((run) => run[metric]));
+      results.push({ width, height, metric, from, to, samples, blocked: to - from > 100 && to / from > 1.1 });
+    }
+  }
+  async function jsSize(directory) {
+    const entry = await readFile(join(directory, 'index.html'), 'utf8');
+    const scripts = [...entry.matchAll(/(?:src|href)="\.\/(assets\/[^"]+\.js)"/g)].map(([, script]) => script);
+    assert.ok(scripts.length > 0);
+    const assets = await readdir(join(directory, 'assets'));
+    const files = await Promise.all([...new Set(scripts)].map((file) => readFile(join(directory, file))));
+    return { bytes: files.reduce((sum, file) => sum + gzipSync(file).length, 0), assets: assets.length };
+  }
+  const [from, to] = await Promise.all([jsSize('baseline/dist'), jsSize('dist')]);
+  await writeFile(join(output, 'performance.json'), JSON.stringify({ results, gzip: { from, to } }, null, 2));
+  assert.ok(results.every(({ blocked }) => !blocked), 'orçamento de carregamento excedido');
+  assert.ok(to.bytes - from.bytes <= 20 * 1024 || to.bytes / from.bytes <= 1.05, 'orçamento de bundle excedido');
+  evidence.push({ scenario: 'cold/warm load and initial JS bundle, CPU 2x', result: 'pass' });
 }
 
 async function flows(browser, url, evidence) {
@@ -173,14 +255,13 @@ async function accessibility(browser, url, evidence) {
 
 async function run() {
   await mkdir(output, { recursive: true });
-  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-  const url = 'http://127.0.0.1:' + server.address().port + '/NowWork/';
+  const [url, baselineUrl] = await Promise.all([listen(candidate), listen(baseline)]);
   const evidence = [];
   const browser = await engines[engine].launch();
   const failures = [];
   try {
-    for (const check of [flows, transition, accessibility, matrix]) {
-      try { await check(browser, url, evidence); }
+    for (const check of [flows, transition, stitching, accessibility, performanceChecks, matrix]) {
+      try { await check(browser, url, evidence, baselineUrl); }
       catch (error) {
         failures.push(error);
         evidence.push({ scenario: check.name, result: 'fail', error: error.message });
@@ -189,10 +270,11 @@ async function run() {
     }
   } finally {
     await writeFile(join(output, 'results.json'), JSON.stringify({ engine, version: browser.version(),
-      checkedAt: new Date().toISOString(), commit: process.env.NW_HEAD_SHA, evidence }, null, 2));
+      checkedAt: new Date().toISOString(), commit: process.env.NW_HEAD_SHA, baseline: process.env.NW_BASE_SHA, evidence }, null, 2));
     await browser.close();
   }
   if (failures.length) process.exitCode = 1;
 }
 
-run().catch((error) => { console.error(error); process.exitCode = 1; }).finally(() => server.close());
+run().catch((error) => { console.error(error); process.exitCode = 1; })
+  .finally(() => { candidate.close(); baseline.close(); });
