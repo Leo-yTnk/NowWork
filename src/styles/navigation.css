@@ -118,8 +118,12 @@
   z-index: -1;
   border-radius: var(--radius-pill);
   corner-shape: round;
-  background: var(--accent-soft);
+  background: var(--navigation-selection);
 }
+
+[data-shared-part] { transform-origin: top left; }
+.subject-card:has([data-sharing]),
+.workspace-page-heading:has([data-sharing]) { position: relative; z-index: 2; }
 .workspace-history.ds-toolbar, .workspace-actions.ds-toolbar { flex-wrap: nowrap; gap: 0; }
 @media (width > 800px) {
   .workspace-header-inner {

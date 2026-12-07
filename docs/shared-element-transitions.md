@@ -17,13 +17,13 @@ Quando o mesmo elemento mudar de posição, tamanho ou estado, mantenha sua iden
 | --- | --- | --- |
 | Abas principais e abas internas | Fundo ou sublinhado ativo | Um único indicador por grupo acompanha a aba selecionada, inclusive quando a navegação interna quebra linha. |
 | Seletores segmentados | Fundo ativo | O mesmo indicador se move e acompanha a largura e a altura da opção. Os rótulos e os botões preservam suas posições e seu foco. |
-| Lista de matérias ↔ cabeçalho da matéria | Ícone da matéria | O ícone percorre o trajeto nos dois sentidos. A troca das demais partes da tela ocorre imediatamente para preservar a posição inicial do ícone. |
+| Lista de matérias ↔ cabeçalho da matéria | Ícone e título da matéria | Os dois elementos percorrem o trajeto nos dois sentidos, com escala uniforme. Cada parte usa o ID estável da matéria e é renderizada uma única vez no destino. |
 | Valores de seleção | Rótulo atual | O texto muda no mesmo nó, com uma breve transição de opacidade sobre o novo valor. |
 | Reordenação da barra do editor | Ferramenta arrastada | O comportamento existente move a própria ferramenta e acomoda as vizinhas sem sobrepor cópias. |
 
 ## Implementação e verificação
 
-- Reutilize a mola `springs.layout` nos indicadores. Na troca de tela, limite o deslocamento à menor parte reconhecível e use uma duração curta. O ícone da matéria usa 260 ms.
+- Reutilize a mola `springs.layout` nos indicadores. Na troca de tela, limite o deslocamento à menor parte reconhecível e use uma duração curta. Ícone e título da matéria usam os mesmos 260 ms. Se outra navegação ocorrer durante o trajeto, meça a geometria apresentada naquele quadro.
 - Meça antes da troca e, no destino, após calcular o layout e ajustar a rolagem. Se um dos pontos estiver fora da área visível ou faltar, mostre o estado final. Quando a API de animação estiver indisponível, o destino deve aparecer imediatamente.
 - Respeite a redução de movimento do NowWork e do dispositivo. A seleção, a navegação e seus estados acessíveis devem se atualizar imediatamente. Indicadores decorativos ficam fora da árvore de acessibilidade e da área de clique.
 - Verifique os dois sentidos, cliques rápidos, navegação por histórico, quebra de linha, teclado e redução de movimento. Em cada quadro, deve haver uma única representação visual do elemento compartilhado. O restante do conteúdo deve continuar legível e interativo.

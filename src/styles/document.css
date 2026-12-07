@@ -352,15 +352,16 @@ html:has(.nw-shell[data-notebook-page]) {
 .note-grid-grip:hover, .note-grid-grip:active { color: var(--accent); }
 .note-grid-grip:active { cursor: grabbing; }
 @keyframes note-ribbon-wiggle {
-  0%, 100% { transform: translateX(-1.25px) rotate(-2deg); }
-  50% { transform: translateX(1.25px) rotate(2deg); }
+  0%, 100% { transform: none; }
+  25% { transform: translateX(-1.25px) rotate(-2deg); }
+  75% { transform: translateX(1.25px) rotate(2deg); }
 }
 .note-ribbon-scroll[data-editing='true'][data-animate='true'] :is(
   .note-grid-cell:not([data-moving='true']) .note-grid-face,
   .note-ribbon-fixed,
   .note-ribbon-extra
 ) {
-  animation: note-ribbon-wiggle var(--note-wiggle-duration, 340ms) ease-in-out var(--note-wiggle-offset, 0ms) infinite;
+  animation: note-ribbon-wiggle var(--note-wiggle-duration, 340ms) ease-in-out var(--note-wiggle-offset, 0ms) 2;
 }
 .note-size-field { --note-size-inline: var(--space-3); }
 .note-size-field {
@@ -425,8 +426,7 @@ html:has(.nw-shell[data-notebook-page]) {
 .note-weight-custom small { flex-basis: 100%; color: var(--danger); }
 .document-editor-settings { display: grid; gap: var(--space-3); padding-bottom: var(--space-3); border-bottom: 1px solid var(--line); }
 .document-editor-settings h3 { margin: 0; font-size: var(--text-section); }
-.note-type-settings > summary { cursor: pointer; color: var(--accent); font-weight: 650; font-size: var(--text-control); padding-block: var(--space-2); }
-.note-type-settings > summary:focus-visible { outline: var(--focus-outline-width) solid var(--accent); outline-offset: 2px; }
+.note-type-settings > .disclosure-trigger { font-size: var(--text-control); }
 .note-type-grid { display: grid; gap: var(--space-2); }
 .note-type-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; gap: var(--space-2); }
 .note-type-row strong { color: var(--secondary); font-size: var(--text-control); padding-top: var(--space-2); }

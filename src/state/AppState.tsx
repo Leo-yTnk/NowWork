@@ -28,7 +28,7 @@ interface AppContextValue {
   saveFlashcard: (card: Flashcard) => void;
   removeFlashcard: (id: string) => void;
   updateProfile: (patch: Partial<AppData['profile']>) => void;
-  addEntry: (entry: EntryInput) => void;
+  addEntry: (entry: EntryInput, options?: { confirmSaved?: boolean }) => void;
   capture: (content: string, options?: { classification?: CaptureKind; subjectId?: string; noteId?: string }) => void;
   editCapture: (id: string, content: string, classification?: CaptureKind) => void;
   processInbox: (ids: string[], action: 'archive' | 'delete' | 'defer' | 'restore' | 'subject', value?: string) => void;
@@ -92,6 +92,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const deletedRef = useRef<{ entry: Entry; index: number } | null>(null);
   const undoAction = useRef<(() => void) | null>(null);
   const capturePending = useRef(new Set<string>());
+  const entryPending = useRef(new Set<string>());
   const queuedMessage = useRef<string | null>(null);
   const announce = (message: string, undo?: () => void) => {
     undoAction.current = undo ?? null;
@@ -123,8 +124,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
     lastScheduled.current = data;
     const captures = [...capturePending.current].filter((id) => data.entries.some((entry) => entry.id === id));
     for (const id of captures) capturePending.current.delete(id);
+    const quickEntries = [...entryPending.current].filter((id) => data.entries.some((entry) => entry.id === id));
     local.save(data).then(() => {
       setSaveError(null);
+      const confirmed = quickEntries.filter((id) => entryPending.current.delete(id)).length;
+      if (confirmed) {
+        notify(confirmed === 1 ? 'Registro salvo.' : 'Registros salvos.');
+      }
       if (captures.length) announce('Captura guardada.', () => setData((current) => ({
         ...current, entries: current.entries.filter((entry) => !captures.includes(entry.id) || entry.capture?.convertedTo),
         links: current.links.filter((edge) => ![edge.from, edge.to].some((ref) => ref.type === 'entry' && captures.includes(ref.id) &&
@@ -179,14 +185,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const removeFlashcard = (id: string) => setData((d) => ({ ...d, flashcards: d.flashcards.filter((card) => card.id !== id) }));
 
   const updateProfile = (patch: Partial<AppData['profile']>) => setData((d) => ({ ...d, profile: { ...d.profile, ...patch } }));
-  const addEntry = (input: EntryInput) => {
+  const addEntry: AppContextValue['addEntry'] = (input, { confirmSaved = false } = {}) => {
     const now = stamped();
     const entry: Entry = {
       ...input, id: uid(), status: 'active', steps: [], postponeCount: 0,
       source: 'user', createdAt: now, updatedAt: now, completedAt: null,
     };
+    if (confirmSaved) entryPending.current.add(entry.id);
     setData((d) => ({ ...d, entries: [entry, ...d.entries] }));
-    notify(input.kind === 'worry' ? 'Preocupação acolhida. Você não precisa resolvê-la agora.' : 'Registrado. Pode tirar isso da cabeça.');
+    if (!confirmSaved) notify(input.kind === 'worry' ? 'Preocupação acolhida. Você não precisa resolvê-la agora.' : 'Registrado. Pode tirar isso da cabeça.');
   };
   const capture: AppContextValue['capture'] = (content, options = {}) => {
     if (!content.trim() || !ready) return;
@@ -442,12 +449,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const removeDemo = () => { setData((d) => ({ ...d, entries: d.entries.filter((e) => e.source !== 'demo'), focus: d.focus && d.entries.some((e) => e.id === d.focus?.entryId && e.source === 'demo') ? null : d.focus })); notify('Registros de demonstração removidos.'); };
   const restore = (next: AppData) => {
     capturePending.current.clear();
+    entryPending.current.clear();
     deletedRef.current = null;
     setData(next);
     announce('Backup carregado nesta aba.');
   };
   const clearAll = () => {
     capturePending.current.clear();
+    entryPending.current.clear();
     setData(emptyData());
     deletedRef.current = null;
     announce('Espaço reiniciado nesta aba.');

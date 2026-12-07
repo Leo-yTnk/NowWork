@@ -69,8 +69,8 @@ export function ElasticSheet({ title, children, onClose, immediateFocus = false 
       if (event.key === 'Escape' && !event.defaultPrevented) close();
       if (event.key !== 'Tab') return;
       const controls = Array.from(panel.current?.querySelectorAll<HTMLElement>(
-        'button:not(:disabled), input:not(:disabled):not([type="file"]), select:not(:disabled), textarea:not(:disabled), a[href], summary',
-      ) || []).filter((item) => item.getClientRects().length > 0);
+        'button:not(:disabled), input:not(:disabled):not([type="file"]), textarea:not(:disabled), a[href]',
+      ) || []).filter((item) => item.getClientRects().length > 0 && !item.closest('[inert], [hidden], [aria-hidden="true"]'));
       const first = controls[0];
       const last = controls.at(-1);
       if ((event.shiftKey && (document.activeElement === first || document.activeElement === panel.current)) ||

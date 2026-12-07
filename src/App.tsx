@@ -12,7 +12,7 @@ import { Mente } from './tabs/Mente';
 import { Evolucao } from './tabs/Evolucao';
 import { validateData } from './lib/storage';
 import { springs } from './lib/motion';
-import { moveSubjectMark, sharedSubjectId, visibleSubjectMarkBounds } from './lib/subjectTransition';
+import { moveSharedSubject, readSubjectPlacement, sharedSubjectId, sharedSubjectPart, type SubjectPlacement } from './lib/subjectTransition';
 import { uid, type AppData, type Flashcard, type Subject, type Theme } from './types';
 import { CaptureForm, type CaptureDraft } from './study/CaptureForm';
 import { LegacyRewards } from './study/LegacyRewards';
@@ -31,17 +31,23 @@ import { WorkspaceSearch, TaskForm, SubjectForm } from './study/WorkspacePanels'
 type Sheet = { kind: 'capture'; draft?: CaptureDraft } | { kind: 'note-card'; card: Flashcard; sourceId: string } | { kind: 'settings' | 'break' | 'search' } | { kind: 'task'; subjectId?: string; dueAt?: string | null } | { kind: 'subject'; subject?: Subject };
 
 function useWorkspaceRoute(reduce: boolean) {
-  const [location, setLocation] = useState<{ hash: string; shared?: { id: string; from: DOMRect } }>(
+  const [location, setLocation] = useState<{ hash: string; scroll?: number; shared?: { id: string; from: SubjectPlacement } }>(
     () => ({ hash: window.location.hash }),
   );
   const renderedHash = useRef(location.hash);
-  const movement = useRef<Animation | undefined>(undefined);
+  const movement = useRef<Animation[]>([]);
+  const subjectDirectoryScroll = useRef(0);
   useEffect(() => {
     const sync = () => {
       const hash = window.location.hash;
-      const id = reduce ? undefined : sharedSubjectId(parseRoute(renderedHash.current), parseRoute(hash));
-      const from = id ? visibleSubjectMarkBounds(id) : undefined;
-      setLocation((previous) => hash === previous.hash ? previous : { hash, shared: id && from ? { id, from } : undefined });
+      if (hash === renderedHash.current) return;
+      const previousRoute = parseRoute(renderedHash.current);
+      const nextRoute = parseRoute(hash);
+      const subjectId = sharedSubjectId(previousRoute, nextRoute);
+      if (subjectId && previousRoute.area === 'materias' && !previousRoute.subjectId) subjectDirectoryScroll.current = window.scrollY;
+      const scroll = subjectId && nextRoute.area === 'materias' && !nextRoute.subjectId ? subjectDirectoryScroll.current : 0;
+      const from = !reduce && subjectId ? readSubjectPlacement(subjectId) : undefined;
+      setLocation({ hash, scroll, shared: subjectId && from ? { id: subjectId, from } : undefined });
     };
     window.addEventListener('hashchange', sync);
     sync();
@@ -50,13 +56,13 @@ function useWorkspaceRoute(reduce: boolean) {
 
   useLayoutEffect(() => {
     renderedHash.current = location.hash;
-    window.scrollTo(0, 0);
-    movement.current = location.shared ? moveSubjectMark(location.shared.id, location.shared.from) : undefined;
-    return () => movement.current?.cancel();
+    window.scrollTo({ top: location.scroll ?? 0, behavior: 'instant' });
+    movement.current = location.shared ? moveSharedSubject(location.shared.id, location.shared.from) : [];
+    return () => movement.current.forEach((animation) => animation.cancel());
   }, [location]);
 
   useLayoutEffect(() => {
-    if (reduce) movement.current?.cancel();
+    if (reduce) movement.current.forEach((animation) => animation.cancel());
   }, [reduce]);
 
   const open = (next: Route) => { window.location.hash = routeHref(next); };
@@ -219,7 +225,7 @@ function AppContent() {
         <span>{app.saveError}</span>
         <Button size="sm" onClick={() => downloadBackup(app.data)}>Exportar backup</Button>
       </div>}
-      <motion.div key={routeKey} initial={reduce || hasSharedTransition ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
+      <motion.div key={routeKey} initial={reduce || hasSharedTransition ? false : { y: 6 }} animate={{ y: 0 }}
         transition={reduce ? { duration: 0 } : springs.panel}>
         {route.area === 'hoje' && <Dashboard subject={subjectPage} focus={() => open(areas.estudar)} capture={() => openCapture()} openTask={openTask} />}
         {route.area === 'materias' && (!subject
@@ -231,7 +237,7 @@ function AppContent() {
             pageControls={{ mobile, pagesOpen, sidebarId, closePages, optionsOpen, closeOptions: () => setOptionsOpen(false) }} />
           : <Stack className="workspace-page">
               <div className="workspace-page-heading">
-                <PageHeading title={subject.title} icon={<div className="subject-heading-icons">
+                <PageHeading title={subject.title} titleProps={sharedSubjectPart(subject.id, 'title')} icon={<div className="subject-heading-icons">
                   <a className="subject-directory-link" href={routeHref(areas.materias)} draggable={false} aria-label="Todas as matérias" title="Todas as matérias">
                     <ArrowLeft size={18} aria-hidden="true" />
                   </a><SubjectMark subject={subject} shared />

@@ -8,30 +8,33 @@ const panel = {
   closed: { gridTemplateRows: '0fr' },
 };
 
-export function Disclosure({ label, children }: { label: ReactNode; children: ReactNode }) {
+export function Disclosure({ label, children, className = '', defaultOpen = false, indicator = false }: {
+  label: ReactNode; children: ReactNode; className?: string; defaultOpen?: boolean; indicator?: boolean;
+}) {
   const panelId = useId();
+  const [open, setOpen] = useState(defaultOpen);
+  return <div className={'cognitive-details ' + className}>
+    <button type="button" className="disclosure-trigger" aria-expanded={open} aria-controls={panelId}
+      data-indicator={indicator || undefined} onClick={() => setOpen((previous) => !previous)}>{label}</button>
+    <Collapse id={panelId} open={open}>{children}</Collapse>
+  </div>;
+}
+
+export function Collapse({ id, open, children }: { id: string; open: boolean; children: ReactNode }) {
   const prefersReducedMotion = useReducedMotion();
   const { data } = useApp();
   const reduceMotion = prefersReducedMotion || data.profile.reducedMotion;
-  const [open, setOpen] = useState(false);
-  const [settled, setSettled] = useState(true);
   const target = open ? 'open' : 'closed';
+  const [settled, setSettled] = useState<typeof target | null>(target);
 
-  return <div className="cognitive-details">
-    <button type="button" className="disclosure-trigger" aria-expanded={open} aria-controls={panelId}
-      onClick={() => {
-        setSettled(false);
-        setOpen((previous) => !previous);
-      }}>{label}</button>
-    <motion.div className="disclosure-panel" id={panelId} inert={!open} initial={false} animate={target} variants={panel}
-      transition={reduceMotion ? { duration: 0 } : springs.panel}
-      onAnimationComplete={(completed) => {
-        if (completed === target) setSettled(true);
-      }}>
-      <div className="disclosure-clip"
-        style={{ overflow: open && (settled || reduceMotion) ? 'visible' : 'hidden' }}>
-        <div className="disclosure-content">{children}</div>
-      </div>
-    </motion.div>
-  </div>;
+  return <motion.div className="disclosure-panel" id={id} inert={!open} initial={false} animate={target} variants={panel}
+    transition={reduceMotion ? { duration: 0 } : springs.panel}
+    onAnimationStart={() => setSettled(null)}
+    onAnimationComplete={(completed) => {
+      if (completed === target) setSettled(target);
+    }}>
+    <div className="disclosure-clip" style={{ overflow: open && (settled === 'open' || reduceMotion) ? 'visible' : 'hidden' }}>
+      <div className="disclosure-content">{children}</div>
+    </div>
+  </motion.div>;
 }

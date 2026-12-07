@@ -9,6 +9,8 @@
 .surface::after { content: ''; pointer-events: none; position: absolute; inset: var(--stitch-inset); border: var(--stitch-width) dashed var(--card-stitch); border-radius: calc(var(--surface-radius, var(--radius-lg)) - var(--stitch-inset) - var(--card-border-width)); }
 .surface > * { position: relative; z-index: 1; }
 .btn { appearance: none; border: 1px solid transparent; display: inline-flex; justify-content: center; align-items: center; gap: var(--space-2); border-radius: var(--radius-pill); font-weight: 650; line-height: 1.1; white-space: nowrap; transition: background-color var(--time-quick) var(--ease-standard), border-color var(--time-quick), color var(--time-quick); }
+.btn-link { max-inline-size: 100%; white-space: normal; overflow-wrap: anywhere; text-decoration: none; text-align: start; }
+.btn-link > svg { flex: none; }
 .btn-sm { padding: 10px 13px; min-height: 36px; font-size: 12px; }
 .btn-md { padding: 12px 17px; min-height: 43px; font-size: 13px; }
 .btn-lg { padding: 14px 20px; min-height: 48px; font-size: 14px; }
@@ -85,6 +87,15 @@
   font-size: var(--text-control);
 }
 .ds-select > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ds-select .ds-select-icon { display: inline-flex; flex: none; }
+.ds-select-icon-only {
+  inline-size: var(--control-height);
+  min-block-size: var(--control-height);
+  justify-content: center;
+  border-radius: var(--radius-pill);
+  background: var(--surface-soft);
+}
+.ds-select-icon-only .ds-select-value { position: absolute; inline-size: 1px; block-size: 1px; clip-path: inset(50%); }
 .ds-control-value {
   display: grid;
   min-width: 0;
@@ -106,7 +117,7 @@
 .ds-select-content {
   --ds-select-row-height: 38px;
   --ds-select-inset: calc(2 * var(--space-1) + 2px);
-  --ds-select-motion: 220ms var(--ease-standard);
+  --ds-select-motion: var(--time-panel) var(--ease-standard);
   --ds-select-full-height: min(var(--radix-select-content-available-height, 360px), 360px,
     calc(var(--ds-select-rows) * var(--ds-select-row-height) + var(--ds-select-inset)));
   --ds-select-collapsed-height: min(var(--ds-select-full-height), calc(var(--ds-select-row-height) + var(--ds-select-inset)));
@@ -141,27 +152,24 @@
     backdrop-filter: var(--popup-blur);
   }
 }
-@keyframes ds-select-expand {
-  from { height: var(--ds-select-collapsed-height); }
-  to { height: var(--ds-select-full-height); }
-}
-@keyframes ds-select-collapse {
-  from { height: var(--ds-select-full-height); }
-  to { height: var(--ds-select-collapsed-height); }
-}
 @keyframes ds-select-dismiss {
   to { opacity: 0; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  :root:not([data-reduce-motion='true']) .ds-select-content[data-state='open'] .ds-select-frame {
-    animation: ds-select-expand var(--ds-select-motion) both;
+  :root:not([data-reduce-motion='true']) .ds-select-content .ds-select-frame {
+    transition: height var(--ds-select-motion);
+  }
+  @starting-style {
+    :root:not([data-reduce-motion='true']) .ds-select-content[data-state='open'] .ds-select-frame {
+      height: var(--ds-select-collapsed-height);
+    }
   }
   /* Radix observes the content animation and keeps the frame mounted until it finishes. */
   :root:not([data-reduce-motion='true']) .ds-select-content[data-state='closed'] {
     animation: ds-select-dismiss var(--ds-select-motion) both;
   }
   :root:not([data-reduce-motion='true']) .ds-select-content[data-state='closed'] .ds-select-frame {
-    animation: ds-select-collapse var(--ds-select-motion) both;
+    height: var(--ds-select-collapsed-height);
   }
 }
 .ds-select-options { max-height: calc(var(--ds-select-full-height) - var(--ds-select-inset)); }
@@ -192,6 +200,7 @@
 @media (pointer: coarse) {
   .ds-select { min-height: 44px; }
   .ds-select-content { --ds-select-row-height: 44px; }
+  .ds-select-icon-only { min-inline-size: 44px; }
 }
 
 .ds-context-menu {
