@@ -18,7 +18,7 @@ Os dados ficam no navegador. Depois do primeiro acesso online, o service worker 
 ## Componentes do design
 
 - `src/styles/tokens.css` concentra cores, tipografia, espaçamento, raios e movimento para os dois temas.
-- Plus Jakarta Sans é a fonte padrão da interface e dos cadernos, empacotada para uso offline. Blocos e trechos de código usam fonte monoespaçada por padrão. O editor respeita as fontes escolhidas nas preferências do caderno e na formatação do texto.
+- A interface usa Inter no corpo e Inter Tight nos títulos, empacotadas para uso offline. Blocos e trechos de código usam fonte monoespaçada por padrão. O editor respeita as fontes escolhidas nas preferências do caderno e na formatação do texto.
 - `src/components/ui.tsx` e `src/styles/system.css` definem os componentes compartilhados, incluindo botões, superfícies, barras, grupos segmentados e navegação.
 - A [diretriz de Shared Element Transitions](docs/shared-element-transitions.md) descreve o movimento de elementos entre estados.
 - Regras de layout do espaço de estudos e da folha do editor ficam em `workspace.css` e `document.css`.
@@ -32,6 +32,8 @@ npm run dev
 npm test
 npm run build
 ```
+
+Consulte o [guia de operação do NQF](quality/OPERACAO.md) para reproduzir a validação da Foundation, revisar os artefatos e preparar uma reversão.
 
 O GitHub Actions publica o diretório `dist` no GitHub Pages a partir de `main`. O Vite gera caminhos relativos para que o site funcione no diretório publicado pelo GitHub Pages.
 
