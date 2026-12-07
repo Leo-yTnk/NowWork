@@ -37,11 +37,15 @@ export function QuickEntry() {
     draft.kind === 'task' && draft.minutes !== 25 ? draft.minutes + ' min' : undefined,
   ].filter(Boolean).join(' · ');
   return <form className="nw-quick-entry" aria-label="Captura rápida de tarefas" onSubmit={submit}>
-    <input className="ds-input" name="title" aria-label="Título do registro" placeholder="Escreva uma tarefa…" maxLength={200}
-      value={draft.title} onChange={(event) => change('title', event.target.value)} />
+    <div className="nw-quick-input">
+      <input className="ds-input" name="title" aria-label="Título do registro" placeholder="Escreva uma tarefa…" maxLength={200}
+        value={draft.title} onChange={(event) => change('title', event.target.value)} />
+      <Button className="nw-quick-submit" type="submit" variant="primary" disabled={!ready || !draft.title.trim()}
+        aria-label="Adicionar" icon={<Plus size={17} aria-hidden="true" />}><span>Adicionar</span></Button>
+    </div>
     <Toolbar label="Detalhes do registro" className="nw-quick-tools">
       <IconButton label={'Definir ' + dateLabel.toLowerCase() + (day ? ' · ' + day.split('-').reverse().join('/') : '')}
-        aria-expanded={dateOpen} aria-controls={dateId} variant={day ? 'secondary' : 'ghost'} onClick={() => setDateOpen(!dateOpen)}>
+        aria-expanded={dateOpen} aria-controls={dateId} variant="secondary" onClick={() => setDateOpen(!dateOpen)}>
         <CalendarDays size={18} aria-hidden="true" />
       </IconButton>
       <Select label="Matéria" className="ds-select-icon-only" icon={<BookOpen size={18} />} value={subject?.id ?? ''}
@@ -57,8 +61,6 @@ export function QuickEntry() {
           displayValue={draft.minutes + ' min'} onChange={(minutes) => change('minutes', minutes)}
           options={durations.map((minutes) => [minutes, minutes + ' min'])} />
       </>}
-      <Button className="nw-quick-submit" type="submit" variant="primary" disabled={!ready || !draft.title.trim()}
-        icon={<Plus size={17} aria-hidden="true" />}>Adicionar</Button>
     </Toolbar>
     <div className="nw-quick-details">{details}</div>
     <div id={dateId} hidden={!dateOpen}>

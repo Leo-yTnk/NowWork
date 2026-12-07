@@ -23,7 +23,7 @@
   background-clip: padding-box;
   min-height: clamp(224px, 26vw, 320px);
   overflow: hidden;
-  padding: clamp(22px, 5vw, 56px);
+  padding: clamp(var(--space-5), 4vw, var(--space-12));
   color: var(--hero-ink);
 }
 .nw-welcome > .nw-welcome-image {
@@ -59,10 +59,15 @@
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-card);
 }
-.nw-quick-entry > .ds-input { min-block-size: 44px; font-size: var(--text-body); }
+.nw-quick-input { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2); }
+.nw-quick-input > .ds-input { min-block-size: 44px; font-size: var(--text-body); }
 .nw-quick-tools.ds-toolbar { gap: var(--space-1); }
-.nw-quick-tools .ds-icon-button:not(.nw-quick-submit) { min-inline-size: 44px; min-block-size: 44px; }
-.nw-quick-submit { margin-inline-start: auto; }
+.nw-quick-tools .ds-icon-button { min-inline-size: 44px; min-block-size: 44px; }
+.nw-quick-submit { min-inline-size: 44px; min-block-size: 44px; }
+@media (max-width: 460px) {
+  .nw-quick-submit { padding-inline: 0; }
+  .nw-quick-submit > span { display: none; }
+}
 .nw-quick-details { color: var(--secondary); font-size: var(--text-caption); overflow-wrap: anywhere; padding-inline: var(--space-2); }
 .nw-day-groups { display: grid; gap: var(--space-4); }
 .nw-day-groups > section { display: grid; align-content: start; justify-items: start; min-width: 0; gap: var(--space-2); }
@@ -185,7 +190,7 @@
 }
 @media (max-width:800px) {
   .nw-welcome {
-    --hero-overlay: linear-gradient(0deg, rgb(12 17 28 / 94%), rgb(12 17 28 / 72%) 48%, rgb(12 17 28 / 10%) 90%);
+    --hero-overlay: linear-gradient(180deg, rgb(12 17 28 / 83%), rgb(12 17 28 / 64%) 50%, rgb(12 17 28 / 80%));
     align-items: end;
     min-height: 264px;
     padding: clamp(19px, 5vw, 32px);
@@ -225,7 +230,8 @@
   }
   :root:not([data-reduce-motion='true']) .subject-card:hover { scale: 1.02; }
 }
-.subject-card .ds-card-button strong, .today-subject-heading strong { font-weight: 580; letter-spacing: 0; }
+.subject-card .ds-card-button strong, .today-subject-heading strong { font-weight: 650; letter-spacing: 0; }
+.subject-card .ds-card-button strong { padding-inline-end: 0; }
 .subject-card .ds-card-button .nw-muted { font-weight: 400; }
 .today-subject-actions .btn { font-weight: 500; }
 .nw-inline-form .ds-input { flex: 1; }
@@ -237,6 +243,9 @@
 }
 @media (max-width: 580px) {
   .subject-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+}
+@media (max-width: 350px) {
+  .subject-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
 .today-summary {

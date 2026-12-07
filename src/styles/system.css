@@ -88,6 +88,7 @@
   font-size: var(--text-control);
 }
 .ds-select > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ds-select-value > span { display: block; overflow: hidden; text-overflow: ellipsis; }
 .ds-select .ds-select-icon { display: inline-flex; flex: none; }
 .ds-select-icon-only {
   inline-size: var(--control-height);
@@ -96,7 +97,7 @@
   border-radius: var(--radius-pill);
   background: var(--surface-soft);
 }
-.ds-select-icon-only .ds-select-value { position: absolute; inline-size: 1px; block-size: 1px; clip-path: inset(50%); }
+.ds-select-icon-only .ds-select-value { display: none; }
 .ds-control-value {
   display: grid;
   min-width: 0;

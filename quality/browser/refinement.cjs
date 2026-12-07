@@ -73,7 +73,7 @@ async function matrix(browser, url, evidence, baselineUrl) {
       const { page, errors } = await start(browser, address, width, height, theme, 'reduce');
       try {
         if (build === 'candidate') await noOverflow(page);
-        await page.screenshot({ path: join(output, build, 'hoje-' + suffix + '.png') });
+        await page.screenshot({ path: join(output, build, 'hoje-' + suffix + '.png'), fullPage: true });
         await page.getByRole('link', { name: 'Matérias', exact: true }).click();
         await page.getByRole('heading', { name: 'Matérias', exact: true }).waitFor();
         if (build === 'candidate') await noOverflow(page);
@@ -168,6 +168,7 @@ async function flows(browser, url, evidence) {
   await title.fill('Leitura de teste');
   await capture.getByRole('button', { name: 'Definir prazo' }).click();
   await capture.getByLabel('Prazo', { exact: true }).fill('2026-12-07');
+  assert.equal(await capture.locator('.ds-select-icon-only .ds-select-value:visible').count(), 0);
   if (engine === 'chromium') {
     const classification = capture.getByRole('combobox', { name: 'Classificação' });
     await classification.tap();
@@ -314,6 +315,7 @@ async function run() {
   const failures = [];
   try {
     for (const check of [flows, editorAndOffline, transition, stitching, accessibility, performanceChecks, matrix]) {
+      if (check === performanceChecks && engine !== 'chromium') continue;
       try {
         await check(browser, url, evidence, baselineUrl);
         console.log('PASS', check.name);

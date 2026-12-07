@@ -115,6 +115,8 @@ export function Dashboard({ subject, focus, capture, openTask }: {
       </li>)}</ul> : <p className="nw-muted">Nenhuma outra prioridade disponível.</p>}
       {priorities.length > 3 && <Button size="sm" variant="ghost" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>{expanded ? 'Mostrar menos' : 'Mostrar todas'}</Button>}
     </Surface>
+    <CompletionTrend days={days} confirmedMinutes={confirmedMinutes}
+      pending={tasks.filter((entry) => entry.plannedOn === today || (!entry.plannedOn && dueOnOrBefore(entry, today))).length} />
     <Surface className="nw-padding nw-stack nw-day-plan">
       <h2 className="nw-small-heading">Planejamento</h2>
       <div className="nw-day-groups">
@@ -141,8 +143,6 @@ export function Dashboard({ subject, focus, capture, openTask }: {
         </section>
       </div>
     </Surface>
-    <CompletionTrend days={days} confirmedMinutes={confirmedMinutes}
-      pending={tasks.filter((entry) => entry.plannedOn === today || (!entry.plannedOn && dueOnOrBefore(entry, today))).length} />
     <Surface className="nw-padding nw-day-close"><Disclosure label="Revisar e encerrar o dia" indicator>
       <p>Concluídas: {completed.length ? completed.map(({ title }) => title).join(', ') : 'nenhuma hoje'}.</p>
       <p>Amanhã: {data.entries.filter((entry) => entry.kind === 'event' && entry.status === 'active' && asLocalDate(entry.dueAt) === tomorrow)

@@ -46,7 +46,9 @@ export function Select<T extends string | number>({ label, value, options, onCha
         if (!event.ctrlKey) changeOpen(!open);
       }}>
       {icon && <span className="ds-select-icon" aria-hidden="true">{icon}</span>}
-      <Primitive.Value className="ds-select-value">{animateValue && shownValue !== undefined ? <ControlValue value={shownValue} /> : displayValue}</Primitive.Value>
+      <span className="ds-select-value">
+        <Primitive.Value>{animateValue && shownValue !== undefined ? <ControlValue value={shownValue} /> : displayValue}</Primitive.Value>
+      </span>
       {shownValue !== undefined && <span id={valueId} className="visually-hidden">{shownValue}</span>}
       {!icon && <Primitive.Icon asChild><ChevronDown size={13} aria-hidden="true" /></Primitive.Icon>}
     </Primitive.Trigger>
