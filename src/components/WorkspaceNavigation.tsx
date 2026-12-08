@@ -2,6 +2,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, CalendarDays, Ellipsis, House, LibraryBig, PanelLeftClose, PanelLeftOpen, Plus, Search, Settings2, Timer } from 'lucide-react';
 import { areas, routeHref, type Area } from '../lib/navigation';
+import { springs } from '../lib/motion';
 import { useApp } from '../state/AppState';
 import { IconButton, Toolbar } from './ui';
 import { SharedIndicator } from './SharedIndicator';
@@ -60,9 +61,9 @@ export function SectionContent({ activeIndex, children }: { activeIndex: number;
   useLayoutEffect(() => { previous.current = activeIndex; }, [activeIndex]);
   const animate = direction !== 0 && !reduced && !data.profile.reducedMotion;
 
-  return <motion.div key={activeIndex} initial={animate ? { opacity: .55, x: direction * 10, filter: 'blur(2px)' } : false}
-    animate={{ opacity: 1, x: 0, filter: 'blur(0px)', transitionEnd: { filter: 'none' } }}
-    transition={reduced || data.profile.reducedMotion ? { duration: 0 } : { duration: .22, ease: [.2, .75, .3, 1], filter: { duration: .15 } }}>
+  return <motion.div key={activeIndex} initial={animate ? { x: direction * 8 } : false}
+    animate={{ x: 0 }}
+    transition={reduced || data.profile.reducedMotion ? { duration: 0 } : springs.panel}>
     {children}
   </motion.div>;
 }

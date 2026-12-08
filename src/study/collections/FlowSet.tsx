@@ -1,3 +1,4 @@
+import { Disclosure } from '../../components/Disclosure';
 import { useId, useRef, useState, type FormEvent, type PointerEvent } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Link2, Maximize, Minus, Plus, Trash2, Workflow } from 'lucide-react';
 import { Button, IconButton, Toolbar } from '../../components/ui';
@@ -171,11 +172,11 @@ export function FlowSet({ value, change }: { value: Flow; change: (value: Flow) 
         .map(([Icon, x, y, label]) => <IconButton key={label} label={'Navegar para ' + label}
           onClick={() => viewport.current?.scrollBy(x * 100, y * 100)}><Icon size={16} /></IconButton>)}
     </Toolbar>
-    {!!value.edges.length && <details className="flow-edges"><summary>Conexões ({value.edges.length})</summary>
+    {!!value.edges.length && <Disclosure className="flow-edges" label={<>Conexões ({value.edges.length})</>}>
       <div className="collection-tools">{value.edges.map((edge) => <Button key={edge.id} size="sm" onClick={() => setEdgeDraft(edge)}>
         {value.nodes.find(({ id }) => id === edge.from)?.label} → {value.nodes.find(({ id }) => id === edge.to)?.label}{edge.label && ' · ' + edge.label}
       </Button>)}</div>
-    </details>}
+    </Disclosure>}
     {nodeDraft && <CollectionSheet title={existingNode ? 'Editar nó' : 'Adicionar nó'} close={() => setNodeDraft(null)}>
       <form className="collection-form" onSubmit={saveNode}>
         <label className="field-label">Texto do nó<input className="ds-input" required maxLength={120} value={nodeDraft.label}

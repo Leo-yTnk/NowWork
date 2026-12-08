@@ -22,6 +22,7 @@ export function ElasticSheet({ title, children, onClose, immediateFocus = false 
   const expanded = useRef(false);
   const panel = useRef<HTMLElement>(null);
   const trigger = useRef<HTMLElement | null>(null);
+  const canFocus = (item: HTMLElement) => item.getClientRects().length > 0 && !item.closest('[inert], [hidden], [aria-hidden="true"]');
   const getLimits = () => {
     const max = Math.max(220, window.innerHeight - 96);
     return { min: Math.min(max, Math.max(310, Math.min(530, window.innerHeight * 0.68))), max };
@@ -53,7 +54,7 @@ export function ElasticSheet({ title, children, onClose, immediateFocus = false 
     backdrop.set(reduce ? 1 : 0);
     const moveFocus = () => {
       const fields = panel.current?.querySelectorAll<HTMLElement>('.sheet-scroll input:not([type="file"]), .sheet-scroll textarea');
-      const target = Array.from(fields ?? []).find((field) => field.getClientRects().length > 0);
+      const target = Array.from(fields ?? []).find(canFocus);
       (target || panel.current)?.focus({ preventScroll: true });
     };
     panel.current?.focus({ preventScroll: true });
@@ -69,8 +70,8 @@ export function ElasticSheet({ title, children, onClose, immediateFocus = false 
       if (event.key === 'Escape' && !event.defaultPrevented) close();
       if (event.key !== 'Tab') return;
       const controls = Array.from(panel.current?.querySelectorAll<HTMLElement>(
-        'button:not(:disabled), input:not(:disabled):not([type="file"]), select:not(:disabled), textarea:not(:disabled), a[href], summary',
-      ) || []).filter((item) => item.getClientRects().length > 0);
+        'button:not(:disabled), input:not(:disabled):not([type="file"]), textarea:not(:disabled), a[href]',
+      ) || []).filter(canFocus);
       const first = controls[0];
       const last = controls.at(-1);
       if ((event.shiftKey && (document.activeElement === first || document.activeElement === panel.current)) ||

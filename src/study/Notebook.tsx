@@ -1,3 +1,5 @@
+import { Disclosure } from '../components/Disclosure';
+import { SelectField } from '../components/Select';
 import { RecordLinks } from '../components/RecordLinks';
 import { lazy, Suspense, useEffect, useRef, useState, type ComponentPropsWithoutRef, type FormEvent } from 'react';
 import * as ContextMenu from '@radix-ui/react-context-menu';
@@ -119,9 +121,8 @@ export function Notebook({ subjectId, noteId, open, captureQuestion, createCard,
         onChange={(event) => setTitle(event.target.value)} />
       <CreateButton type="submit">Nova página</CreateButton>
     </form>
-    {topics.length > 0 && <label className="field-label">Tópico<select className="ds-input" value={topic} onChange={(event) => setTopic(event.target.value)}>
-      <option value="">Todos os tópicos</option>{topics.map((value) => <option key={value}>{value}</option>)}
-    </select></label>}
+    {topics.length > 0 && <SelectField label="Tópico" value={topic} onChange={setTopic}
+      options={[[ '', 'Todos os tópicos'], ...topics.map((value) => [value, value] as const)]} />}
     {visible.length ? <ul className="notebook-page-list">{visible.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).map((page) => <li key={page.id}>
       <PageLink href={routeHref({ area: 'materias', subjectId, view: 'caderno', noteId: page.id })}
         onEdit={() => open(page.id)} onRename={() => setRename({ id: page.id, title: page.title })}>
@@ -165,11 +166,10 @@ export function Notebook({ subjectId, noteId, open, captureQuestion, createCard,
     {renameSheet}
     {optionsOpen && <ElasticSheet title="Opções da página" onClose={closeOptions}>
       <Stack className="document-page-options">
-        <details className="note-type-settings">
-          <summary>Renomear página</summary>
+        <Disclosure className="note-type-settings" label={<>Renomear página</>}>
           <input className="ds-input" aria-label="Título da página" value={note.title} placeholder="Sem título" maxLength={150}
             onChange={(event) => app.updateNote(note.id, { title: event.target.value })} />
-        </details>
+        </Disclosure>
         <label className="field-label">Tópico (opcional)<input className="ds-input" value={note.topic ?? ''} maxLength={100}
           onChange={(event) => app.updateNote(note.id, { topic: event.target.value || undefined })} /></label>
         <RecordLinks record={{ type: 'note', id: note.id }} label="Registros vinculados" />

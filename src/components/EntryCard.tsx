@@ -2,8 +2,8 @@ import { RecordLinks } from './RecordLinks';
 import { intentionPrompt } from '../lib/decision';
 import { isExecutable } from '../lib/planning';
 import { subjectTone } from '../lib/subjectAppearance';
-import { useEffect, useState, type FormEvent } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { useEffect, useId, useState, type FormEvent } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import { Archive, CalendarDays, Check, ChevronDown, Clock3, Play, Pencil, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import type { Entry, EntryInput } from '../types';
 import { KINDS } from '../types';
@@ -11,7 +11,8 @@ import { entryDueLabel, dueDays } from '../lib/engine';
 import { springs } from '../lib/motion';
 import { useApp } from '../state/AppState';
 import { Button, KindPill } from './ui';
-import { EntryFields } from './EntryFields';
+import { canSaveEntry, EntryFields } from './EntryFields';
+import { Collapse } from './Disclosure';
 
 function entryInput(entry: Entry): EntryInput {
   const { title, kind, note, importance, effort, minutes, dueAt, eventTime, subjectId, dependencies, plannedOn, optional, activityType, intention } = entry;
@@ -23,6 +24,8 @@ export function EntryCard({ entry, initiallyExpanded = false }: { entry: Entry; 
   const reduceSystem = useReducedMotion();
   const reduce = !!reduceSystem || app.data.profile.reducedMotion;
   const [expanded, setExpanded] = useState(initiallyExpanded);
+  const [visited, setVisited] = useState(initiallyExpanded);
+  const detailId = useId();
   const [editing, setEditing] = useState(false);
   const [stepText, setStepText] = useState('');
   const [draft, setDraft] = useState<EntryInput>(() => entryInput(entry));
@@ -32,7 +35,7 @@ export function EntryCard({ entry, initiallyExpanded = false }: { entry: Entry; 
   const overdue = entry.status === 'active' && (dueDays(entry) ?? Infinity) < 0;
   const save = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!draft.title.trim()) return;
+    if (!canSaveEntry(draft)) return;
     app.editEntry(entry.id, { ...draft, title: draft.title.trim() });
     setEditing(false);
   };
@@ -44,8 +47,11 @@ export function EntryCard({ entry, initiallyExpanded = false }: { entry: Entry; 
   const subject = app.data.subjects.find((item) => item.id === entry.subjectId);
   const tone = entry.kind === 'worry' ? 'amber' : entry.kind === 'idea' ? 'purple' : entry.kind === 'task' ? 'teal' : 'neutral';
 
-  return <motion.article layout={!reduce} transition={springs.layout} className={'surface entry-card ' + (expanded ? 'is-expanded ' : '') + (entry.status !== 'active' ? 'is-dimmed' : '')}>
-    <button className="entry-summary" type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+  return <motion.article layout={reduce ? false : 'position'} transition={springs.layout} className={'surface entry-card ' + (expanded ? 'is-expanded ' : '') + (entry.status !== 'active' ? 'is-dimmed' : '')}>
+    <button className="entry-summary" type="button" aria-expanded={expanded} aria-controls={detailId} onClick={() => {
+      setVisited(true);
+      setExpanded(!expanded);
+    }}>
       <div className="entry-main"><div className="entry-tags"><KindPill tone={tone}>{KINDS[entry.kind]}</KindPill>
         {subject && <span className="nw-tag subject-tone" style={subjectTone(subject.color)}>{subject.title}</span>}
         {entry.importance === 3 && <KindPill tone="amber">Alta prioridade</KindPill>}
@@ -60,13 +66,10 @@ export function EntryCard({ entry, initiallyExpanded = false }: { entry: Entry; 
       </div></div>
       <motion.span animate={{ rotate: expanded ? 180 : 0 }} transition={reduce ? {duration:0} : springs.press} className="entry-chevron"><ChevronDown size={19}/></motion.span>
     </button>
-    <AnimatePresence initial={false}>
-      {expanded && <motion.div key="details" initial={reduce ? false : {height:0, opacity:0}} animate={{height:'auto', opacity:1}}
-        exit={reduce ? {opacity:0, transition:{duration:0}} : {height:0, opacity:0}}
-        transition={reduce ? {duration:0} : {duration:0.22}} className="entry-detail-clip">
-        <div className="entry-detail">
+    <Collapse id={detailId} open={expanded}>
+      {visited && <div className="entry-detail">
           {editing ? <form onSubmit={save}><EntryFields value={draft} onChange={setDraft} entryId={entry.id} />
-            <div className="button-row"><Button type="submit" variant="primary" size="sm" icon={<Check size={15}/>}>Salvar</Button>
+            <div className="button-row"><Button type="submit" variant="primary" size="sm" disabled={!canSaveEntry(draft)} icon={<Check size={15}/>}>Salvar</Button>
             <Button size="sm" onClick={() => setEditing(false)}>Cancelar</Button></div>
           </form> : <>
             {entry.note && <p className="entry-note">{entry.note}</p>}
@@ -99,8 +102,7 @@ export function EntryCard({ entry, initiallyExpanded = false }: { entry: Entry; 
               <Button size="sm" variant="danger" icon={<Trash2 size={15}/>} onClick={() => app.deleteEntry(entry.id)}>Excluir</Button>
             </div>
           </>}
-        </div>
-      </motion.div>}
-    </AnimatePresence>
+      </div>}
+    </Collapse>
   </motion.article>;
 }

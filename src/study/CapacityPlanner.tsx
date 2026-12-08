@@ -1,5 +1,7 @@
+import { Disclosure } from '../components/Disclosure';
+import { SelectField } from '../components/Select';
 import { useState } from 'react';
-import { Button } from '../components/ui';
+import { Button, LinkButton } from '../components/ui';
 import { recommendations } from '../lib/decision';
 import { asLocalDate } from '../lib/engine';
 import { clockLabel, clockMinutes, dayOffset } from '../lib/localDates';
@@ -56,10 +58,10 @@ export function CapacityPlanner({ day }: { day: string }) {
     {capacity.blocks.length > 0 && <ul className="cognitive-list">{[...capacity.blocks].sort((a, b) => a.start - b.start).map((block) =>
       <li key={block.id} className="cognitive-line"><span>{labelRange(block)} · {blockTitle(block)}</span>
         <Button size="sm" variant="ghost" onClick={() => app.removeBlock(block.id)}>Remover bloco</Button></li>)}</ul>}
-    <details className="cognitive-details"><summary>Janelas e margem</summary>
+    <Disclosure label={<>Janelas e margem</>}>
       <div className="cognitive-form-grid">
-        <label className="field-label">Dia da semana<select className="ds-input" value={weekday} onChange={(event) => setWeekday(Number(event.target.value))}>
-          {weekdays.map((label, index) => <option value={index} key={label}>{label}</option>)}</select></label>
+        <SelectField label="Dia da semana" value={weekday} onChange={setWeekday}
+          options={weekdays.map((label, index) => [index, label] as const)} />
         <label className="field-label">Margem para imprevistos (%)<input className="ds-input" type="number" min={0} max={90} value={data.cognitive.buffer}
           onChange={(event) => app.updateCognitive({ buffer: Math.max(0, Math.min(90, Number(event.target.value))) })} /></label>
       </div>
@@ -81,24 +83,23 @@ export function CapacityPlanner({ day }: { day: string }) {
           <Button size="sm" onClick={() => updateWindows([])}>Definir como indisponível</Button>
           <Button size="sm" variant="ghost" onClick={() => updateWindows(undefined)}>Limpar configuração</Button></div>
       </form>
-    </details>
-    <details className="cognitive-details"><summary>Adicionar bloco</summary>
+    </Disclosure>
+    <Disclosure label={<>Adicionar bloco</>}>
       <form className="nw-stack" onSubmit={(event) => {
         event.preventDefault();
         const valid = app.applyBlocks([{ day, type: kind, entryId: kind === 'study' ? taskId || undefined : undefined, start: clockMinutes(start), end: clockMinutes(end) }]);
         setMessage(valid ? 'Bloco adicionado.' : 'Confira o horário e os blocos ou compromissos que se sobrepõem.');
       }}>
         <div className="cognitive-form-grid">
-          <label className="field-label">Tipo<select className="ds-input" value={kind} onChange={(event) => setKind(event.target.value as typeof kind)}>
-            <option value="study">Estudo</option><option value="break">Pausa</option></select></label>
-          {kind === 'study' && <label className="field-label">Atividade ligada ao bloco<select className="ds-input" value={taskId} onChange={(event) => setTaskId(event.target.value)}>
-            <option value="">Sem tarefa</option>{tasks.map((task) => <option key={task.id} value={task.id}>{task.title}</option>)}</select></label>}
+          <SelectField label="Tipo" value={kind} onChange={setKind} options={[[ 'study', 'Estudo'], ['break', 'Pausa']]} />
+          {kind === 'study' && <SelectField label="Atividade ligada ao bloco" value={taskId} onChange={setTaskId}
+            options={[[ '', 'Sem tarefa'], ...tasks.map((task) => [task.id, task.title] as const)]} />}
           <label className="field-label">Início do bloco<input className="ds-input" required type="time" value={start} onChange={(event) => setStart(event.target.value)} /></label>
           <label className="field-label">Fim do bloco<input className="ds-input" required type="time" value={end} onChange={(event) => setEnd(event.target.value)} /></label>
         </div>
         <Button type="submit" size="sm">Salvar bloco</Button>
       </form>
-    </details>
+    </Disclosure>
     <div className="nw-toolbar"><Button size="sm" disabled={!capacity.configured} onClick={() => propose(false)}>Sugerir distribuição</Button>
       <Button size="sm" disabled={!Object.values(data.cognitive.availability).some((windows) => !!windows?.length)} onClick={() => propose(true)}>Distribuir pelos próximos sete dias</Button></div>
     {preview && <div className="nw-stack">
@@ -113,18 +114,17 @@ export function CapacityPlanner({ day }: { day: string }) {
         }}>Aprovar blocos</Button><Button size="sm" onClick={() => setPreview(null)}>Descartar prévia</Button></div>
       </> : <p className="nw-muted" role="status">Nenhuma tarefa executável cabe nos intervalos consultados.</p>}
     </div>}
-    {load.length > 0 && capacity.excess > 0 && <details className="cognitive-details">
-      <summary>Ajustar carga do dia</summary>
+    {load.length > 0 && capacity.excess > 0 && <Disclosure label={<>Ajustar carga do dia</>}>
       <p className="nw-muted">Divida a tarefa, reduza a estimativa ao revisar o escopo ou escolha outro dia. O prazo original fica visível na agenda.</p>
       <ul className="cognitive-list">{load.map((task) => <li key={task.id} className="cognitive-line">
-        <a href={'#/planejar/tarefas/' + encodeURIComponent(task.id)}>{task.title}</a>
+          <LinkButton variant="ghost" href={'#/planejar/tarefas/' + encodeURIComponent(task.id)}>{task.title}</LinkButton>
         <div className="nw-toolbar">
           <Button size="sm" onClick={() => app.divideEntry(task.id)}>Dividir</Button>
           <Button size="sm" onClick={() => app.planEntry(task.id, dayOffset(day, 1))}>Mover para o dia seguinte</Button>
           {task.optional && <Button size="sm" onClick={() => app.archiveEntry(task.id)}>Arquivar opcional</Button>}
         </div>
       </li>)}</ul>
-    </details>}
+    </Disclosure>}
     {message && <p role="status">{message}</p>}
   </div>;
 }

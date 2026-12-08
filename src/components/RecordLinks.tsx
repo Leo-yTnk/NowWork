@@ -1,10 +1,12 @@
+import { Disclosure } from './Disclosure';
+import { SelectField } from './Select';
 import { useState } from 'react';
 import { Link2 } from 'lucide-react';
 import { relatedRecords, sameRef } from '../lib/capture';
 import { routeHref } from '../lib/navigation';
 import { useApp } from '../state/AppState';
 import type { AppData, RecordRef } from '../types';
-import { Button } from './ui';
+import { Button, LinkButton } from './ui';
 
 export function describeRecord(data: AppData, record: RecordRef) {
   if (record.type === 'entry') {
@@ -29,15 +31,12 @@ export function RecordPicker({ label, omit, onPick }: { label: string; omit: Rec
     ...data.flashcards.map(({ id }) => ({ type: 'card' as const, id })),
   ].filter((record) => !omit.some((other) => sameRef(record, other)));
   return <div className="nw-toolbar cognitive-picker">
-    <label className="field-label">{label}
-      <select className="ds-input" value={value} onChange={(event) => setValue(event.target.value)}>
-        <option value="">Selecione um registro</option>
-        {options.map((record) => {
-          const described = describeRecord(data, record);
-          return <option key={record.type + ':' + record.id} value={record.type + ':' + record.id}>{described?.label} · {described?.title.slice(0, 110)}</option>;
-        })}
-      </select>
-    </label>
+    <SelectField label={label} value={value} onChange={setValue} options={[
+      ['', 'Selecione um registro'], ...options.flatMap((record) => {
+        const item = describeRecord(data, record);
+        return item ? [[record.type + ':' + record.id, item.label + ' · ' + item.title.slice(0, 110)] as const] : [];
+      }),
+    ]} />
     <Button size="sm" disabled={!value} onClick={() => {
       const record = options.find((item) => item.type + ':' + item.id === value);
       if (record) onPick(record);
@@ -49,12 +48,11 @@ export function RecordPicker({ label, omit, onPick }: { label: string; omit: Rec
 export function RecordLinks({ record, label = 'Referências' }: { record: RecordRef; label?: string }) {
   const { data, link } = useApp();
   const related = relatedRecords(data, record);
-  return <details className="cognitive-details">
-    <summary><Link2 size={15} aria-hidden="true" /> {label}{related.length ? ' (' + related.length + ')' : ''}</summary>
+  return <Disclosure label={<><Link2 size={15} aria-hidden="true" /> {label}{related.length ? ' (' + related.length + ')' : ''}</>}>
     {related.length > 0 && <ul className="cognitive-links">{related.map((ref) => {
       const described = describeRecord(data, ref);
-      return described && <li key={ref.type + ':' + ref.id}><a href={described.href}>{described.title || 'Sem título'}</a> <small>{described.label}</small></li>;
+      return described && <li key={ref.type + ':' + ref.id}><LinkButton variant="ghost" href={described.href}>{described.title || 'Sem título'}</LinkButton> <small>{described.label}</small></li>;
     })}</ul>}
     <RecordPicker label="Vincular a um registro existente" omit={[record, ...related]} onPick={(to) => link(record, to)} />
-  </details>;
+  </Disclosure>;
 }

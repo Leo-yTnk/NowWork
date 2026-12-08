@@ -1,5 +1,6 @@
+import { Disclosure } from '../components/Disclosure';
 import { useApp } from '../state/AppState';
-import { Button, Surface } from '../components/ui';
+import { Button, LinkButton, Surface } from '../components/ui';
 import { asLocalDate, weekActivity } from '../lib/engine';
 import { dueReviews } from '../lib/learning';
 import { dayOffset } from '../lib/localDates';
@@ -70,21 +71,20 @@ export function Evolucao() {
       </Surface>}
     {difficulties.length > 0 && <Surface className="nw-padding nw-stack"><h2>Conteúdos para retomar</h2>
       <ul className="cognitive-list">{difficulties.slice(0, 8).map((card) => <li key={card.id}>
-        <a href={routeHref({ area: 'materias', subjectId: card.subjectId, view: 'revisao', noteId: card.id })}>{card.front}</a></li>)}</ul>
+      <LinkButton variant="ghost" href={routeHref({ area: 'materias', subjectId: card.subjectId, view: 'revisao', noteId: card.id })}>{card.front}</LinkButton></li>)}</ul>
     </Surface>}
-    <Surface className="nw-padding"><details className="cognitive-details">
-      <summary>Revisão semanal</summary>
+    <Surface className="nw-padding"><Disclosure label={<>Revisão semanal</>}>
       {comparative.length > 0 && <p>{comparative.length} atividades concluídas têm uma comparação entre estimativa e tempo confirmado.</p>}
       {repeated.length > 0 && <p>Atividades recorrentes: {repeated.map(([label, count]) => label + ' (' + count + ')').join(', ')}.</p>}
       <p>{nextReviews.length} cartões disponíveis até {new Date(end + 'T12:00:00').toLocaleDateString('pt-BR')}.</p>
       {load.length > 0 && <ul className="cognitive-list">{load.map(({ day, minutes }) =>
         <li key={day}>{new Date(day + 'T12:00:00').toLocaleDateString('pt-BR')} · {minutes} min de atividades</li>)}</ul>}
-      <div className="nw-toolbar"><a href={planningLink}>Preparar agenda</a><a href={inboxLink}>Processar ou arquivar capturas</a>
-        <a href={routeHref({ area: 'planejar', view: 'tarefas' })}>Reavaliar prioridades</a></div>
+      <div className="nw-toolbar"><LinkButton href={planningLink}>Preparar agenda</LinkButton><LinkButton href={inboxLink}>Processar ou arquivar capturas</LinkButton>
+        <LinkButton href={routeHref({ area: 'planejar', view: 'tarefas' })}>Reavaliar prioridades</LinkButton></div>
       <label className="field-label">Reflexão opcional<textarea className="ds-input" rows={4} value={plan?.weeklyReflection ?? ''}
         placeholder="O que funcionou? O que atrapalhou? O que posso simplificar?"
         onChange={(event) => app.updateDay(weekStart, { weeklyReflection: event.target.value })} /></label>
       <Button size="sm" onClick={() => app.notify('Reflexão guardada.')}>Concluir revisão semanal</Button>
-    </details></Surface>
+    </Disclosure></Surface>
   </div>;
 }

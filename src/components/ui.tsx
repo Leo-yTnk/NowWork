@@ -28,10 +28,15 @@ export function CreateButton(props: Omit<ButtonProps, 'variant' | 'icon' | 'size
   return <Button {...props} variant="primary" icon={<Plus size={16} />} className={'btn-create ' + (props.className ?? '')} />;
 }
 
+export function LinkButton({ children, size = 'sm', variant = 'secondary', className = '', ...props }:
+  ComponentPropsWithoutRef<'a'> & { size?: ButtonProps['size']; variant?: ButtonProps['variant'] }) {
+  return <a {...props} className={'btn btn-link btn-' + variant + ' btn-' + size + ' ' + className}>{children}</a>;
+}
+
 export function Surface({ children, className = '', layout = false }: { children: ReactNode; className?: string; layout?: boolean }) {
   const reduce = useReducedMotion();
   const { data } = useApp();
-  return <motion.section layout={layout && !reduce && !data.profile.reducedMotion}
+  return <motion.section layout={layout && !reduce && !data.profile.reducedMotion ? 'position' : false}
     transition={springs.layout} className={'surface ' + className}>{children}</motion.section>;
 }
 
@@ -75,9 +80,12 @@ export function IconButton({ label, children, ...props }: Omit<ButtonProps, 'chi
     className={'ds-icon-button ' + (props.className || '')}>{children}</Button>;
 }
 
-export function PageHeading({ title, description, icon, action }: { title: string; description?: string; icon?: ReactNode; action?: ReactNode }) {
+export function PageHeading({ title, description, icon, action, titleProps }: {
+  title: string; description?: string; icon?: ReactNode; action?: ReactNode;
+  titleProps?: ComponentPropsWithoutRef<'h1'> & { 'data-shared-subject'?: string; 'data-shared-part'?: string };
+}) {
   return <header className="ds-page-heading"><div className="ds-page-heading-main">{icon}<div>
-    <h1>{title}</h1>{description && <p>{description}</p>}</div></div>{action && <div className="ds-page-actions">{action}</div>}</header>;
+    <h1 {...titleProps}>{title}</h1>{description && <p>{description}</p>}</div></div>{action && <div className="ds-page-actions">{action}</div>}</header>;
 }
 
 export function Segment<T extends string>({ label, options, value, onChange, className = '' }: {

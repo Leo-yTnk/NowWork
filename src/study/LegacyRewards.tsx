@@ -1,3 +1,4 @@
+import { Disclosure } from '../components/Disclosure';
 import { useState } from 'react';
 import { Button } from '../components/ui';
 import { pointsBalance } from '../lib/engine';
@@ -9,8 +10,7 @@ export function LegacyRewards() {
   const [cost, setCost] = useState(30);
   if (!app.data.rewards.length && !app.data.activity.some((item) => item.kind === 'redeem')) return null;
   const balance = pointsBalance(app.data.activity);
-  return <details className="settings-group cognitive-details">
-    <summary>Recompensas de versões anteriores</summary>
+  return <Disclosure className="settings-group" label={<>Recompensas de versões anteriores</>}>
     <p className="nw-muted">Saldo histórico: {balance} pontos.</p>
     <ul className="cognitive-list">{app.data.rewards.map((reward) => <li className="cognitive-line" key={reward.id}>
       <span>{reward.title} · {reward.cost} pontos</span><div className="nw-toolbar">
@@ -29,5 +29,5 @@ export function LegacyRewards() {
       </div>
       <Button size="sm" type="submit">Adicionar recompensa</Button>
     </form>
-  </details>;
+  </Disclosure>;
 }

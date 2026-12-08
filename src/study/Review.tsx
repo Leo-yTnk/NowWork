@@ -1,3 +1,5 @@
+import { Disclosure } from '../components/Disclosure';
+import { SelectField } from '../components/Select';
 import { useState } from 'react';
 import { Layers, Pencil, Trash2 } from 'lucide-react';
 import { Button, CreateButton, EmptyState, Surface } from '../components/ui';
@@ -38,9 +40,10 @@ export function Review({ subjectId, selectedId }: { subjectId: string; selectedI
   return <div className="nw-stack">
     <div className="nw-section-heading nw-wrap"><div><h2>Revisão espaçada</h2><span className="nw-muted">{due.length} para revisar hoje{played > 0 && ' · ' + played + ' nesta sessão'}</span></div>
       <CreateButton onClick={() => setDraft({ id: uid(), subjectId, front: '', back: '', due: now, interval: 0 })}>Novo cartão</CreateButton></div>
-    {cards.some((card) => card.topic) && <label className="field-label">Revisar por tópico<select className="ds-input" value={topic} onChange={(event) => {
-      setTopic(event.target.value); setAttempt(''); setRevealed(null); setFinishedSelected(true);
-    }}><option value="">Todos</option>{[...new Set(cards.flatMap((card) => card.topic ? [card.topic] : []))].map((label) => <option key={label}>{label}</option>)}</select></label>}
+    {cards.some((card) => card.topic) && <SelectField label="Revisar por tópico" value={topic} onChange={(next) => {
+      setTopic(next); setAttempt(''); setRevealed(null); setFinishedSelected(true);
+    }} options={[[ '', 'Todos'], ...[...new Set(cards.flatMap((card) => card.topic ? [card.topic] : []))]
+      .map((label) => [label, label] as const)]} />}
     {draft && <Surface className="nw-padding"><FlashcardForm key={draft.id} card={draft}
       save={(card) => { app.saveFlashcard(card); setDraft(null); }} close={() => setDraft(null)} /></Surface>}
     {next ? <Surface className="nw-review-card" layout>
@@ -59,7 +62,7 @@ export function Review({ subjectId, selectedId }: { subjectId: string; selectedI
     </Surface> : <Surface><EmptyState icon={<Layers size={23} />} title={due.length && reached ? 'Limite sugerido de revisão para hoje' : cards.length ? 'Revisões em dia' : 'Crie seu primeiro cartão'}
       description={due.length && reached ? 'Você pode continuar agora ou retomar as revisões restantes mais tarde.' : 'Os cartões ficam disponíveis de acordo com as datas programadas.'}
       action={due.length && reached ? <Button onClick={() => setContinued(true)}>Continuar revisão</Button> : undefined} /></Surface>}
-    {cards.length > 0 && <details className="cognitive-details"><summary>Todos os cartões ({cards.length})</summary>
+    {cards.length > 0 && <Disclosure label={<>Todos os cartões ({cards.length})</>}>
       <div className="nw-stack">{cards.map((card) => <Surface className="nw-list-card" key={card.id}>
         <div><strong>{card.front}</strong><p className="nw-muted">{card.due <= now ? 'Para revisar' : new Date(card.due + 'T12:00:00').toLocaleDateString('pt-BR')}</p></div>
         <div className="nw-toolbar"><button type="button" className="nw-icon" aria-label={'Editar cartão ' + card.front} onClick={() => setDraft(card)}><Pencil size={16} /></button>
@@ -67,6 +70,6 @@ export function Review({ subjectId, selectedId }: { subjectId: string; selectedI
           if (window.confirm('Excluir este cartão de revisão e seu histórico?')) { app.removeFlashcard(card.id); if (draft?.id === card.id) setDraft(null); }
         }}><Trash2 size={16} /></button></div>
       </Surface>)}</div>
-    </details>}
+    </Disclosure>}
   </div>;
 }

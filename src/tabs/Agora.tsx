@@ -1,3 +1,5 @@
+import { Disclosure } from '../components/Disclosure';
+import { SelectField } from '../components/Select';
 import { useEffect, useState } from 'react';
 import { Coffee, Play, Timer } from 'lucide-react';
 import { recommendations, intentionPrompt } from '../lib/decision';
@@ -48,10 +50,10 @@ export function Agora({ capture, onBreak, exit }: { capture: () => void; onBreak
       <p className="cognitive-timer"><Timer size={21} aria-hidden="true" /> <span role="timer" aria-label="Tempo ativo">{displayTimer(seconds)}</span>
         <small>{data.focus.paused ? 'Em pausa' : data.focus.targetMinutes ? 'Meta de ' + data.focus.targetMinutes + ' min' : 'Duração livre'}</small></p>
       {!end && <>
-        {prior && Object.values(prior).some(Boolean) && <details className="cognitive-details" open><summary>Para retomar</summary>
+        {prior && Object.values(prior).some(Boolean) && <Disclosure defaultOpen label={<>Para retomar</>}>
           <dl className="cognitive-metrics">{Object.entries(continuityFields).map(([key, label]) => prior[key as keyof Continuity] && <div key={key}>
             <dt>{label}</dt><dd>{prior[key as keyof Continuity]}</dd></div>)}</dl>
-        </details>}
+        </Disclosure>}
         {current?.steps.map((step) => <label className="step-check" key={step.id}>
           <input type="checkbox" checked={step.done} onChange={() => app.toggleStep(current.id, step.id)} />{step.title}</label>)}
         {pause && !data.focus.paused && <div className="cognitive-line"><p>Se quiser, faça uma pausa breve.</p>
@@ -98,9 +100,8 @@ export function Agora({ capture, onBreak, exit }: { capture: () => void; onBreak
   return <div className="nw-stack">
     <Surface className="nw-padding nw-stack">
       {tasks.length ? <>
-        <label className="field-label">Atividade<select className="ds-input" value={current?.id ?? ''} onChange={(event) => setSelected(event.target.value)}>
-          <option value="">Escolha uma tarefa</option>{tasks.map((task) => <option key={task.id} value={task.id}>{task.title}</option>)}
-        </select></label>
+        <SelectField label="Atividade" value={current?.id ?? ''} onChange={setSelected}
+          options={[[ '', 'Escolha uma tarefa'], ...tasks.map((task) => [task.id, task.title] as const)]} />
         {prompt && <p>{prompt}</p>}
         {prior?.next && <p className="nw-muted">Próxima ação registrada: {prior.next}</p>}
         <label className="field-label">Objetivo da sessão (opcional)<input className="ds-input" value={goal} onChange={(event) => setGoal(event.target.value)} /></label>
@@ -114,9 +115,8 @@ export function Agora({ capture, onBreak, exit }: { capture: () => void; onBreak
       </> : <EmptyState title="Nenhuma tarefa disponível para foco" description="Crie uma tarefa ou conclua os pré-requisitos de uma atividade existente." />}
     </Surface>
     <div className="nw-toolbar"><Button icon={<Coffee size={16} />} onClick={onBreak}>Fazer uma pausa</Button></div>
-    <label className="field-label">Disposição agora (opcional)<select className="ds-input" value={data.cognitive.energy ?? ''}
-      onChange={(event) => app.updateCognitive({ energy: event.target.value ? Number(event.target.value) as Energy : undefined })}>
-      <option value="">Prefiro não informar</option><option value={1}>Baixa</option><option value={2}>Regular</option><option value={3}>Alta</option>
-    </select></label>
+    <SelectField<Energy | ''> label="Disposição agora (opcional)" value={data.cognitive.energy ?? ''}
+      onChange={(energy) => app.updateCognitive({ energy: energy || undefined })}
+      options={[[ '', 'Prefiro não informar'], [1, 'Baixa'], [2, 'Regular'], [3, 'Alta']]} />
   </div>;
 }

@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { ArrowUpRight, BookOpen, Check, ListTodo, Search } from 'lucide-react';
-import { EntryFields, freshInput } from '../components/EntryFields';
+import { canSaveEntry, EntryFields, freshInput } from '../components/EntryFields';
 import { Button } from '../components/ui';
 import { normalizeText } from '../lib/capture';
 import { noteText } from '../lib/documents';
@@ -14,13 +14,13 @@ export function TaskForm({ subjectId, dueAt, close }: { subjectId?: string; dueA
   const [draft, setDraft] = useState<EntryInput>(() => ({ ...freshInput(), subjectId, dueAt: dueAt ?? null }));
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (!draft.title.trim()) return;
+    if (!canSaveEntry(draft)) return;
     app.addEntry({ ...draft, title: draft.title.trim() });
     close();
   };
   return <form className="nw-stack" onSubmit={submit}>
     <EntryFields value={draft} onChange={setDraft} />
-    <div className="nw-toolbar"><Button variant="primary" type="submit">Salvar registro</Button><Button onClick={close}>Cancelar</Button></div>
+    <div className="nw-toolbar"><Button variant="primary" type="submit" disabled={!canSaveEntry(draft)}>Salvar registro</Button><Button onClick={close}>Cancelar</Button></div>
   </form>;
 }
 

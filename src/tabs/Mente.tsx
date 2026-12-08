@@ -1,3 +1,5 @@
+import { Disclosure } from '../components/Disclosure';
+import { SelectField } from '../components/Select';
 import { useState } from 'react';
 import { Inbox, Plus } from 'lucide-react';
 import { useApp } from '../state/AppState';
@@ -37,20 +39,12 @@ function InboxActions({ entries, onDone }: { entries: Entry[]; onDone?: () => vo
       {archived && entries.some((entry) => !entry.capture?.convertedTo) && <Button size="sm" onClick={() => action('restore')}>Tratar novamente</Button>}
       <Button size="sm" variant="danger" onClick={() => action('delete')}>Excluir</Button>
     </div>
-    {!archived && <details className="cognitive-details">
-      <summary>Classificar ou converter</summary>
+    {!archived && <Disclosure label={<>Classificar ou converter</>}>
       <div className="cognitive-form-grid">
-        <label className="field-label">Matéria
-          <select className="ds-input" value={subjectId} onChange={(event) => setSubjectId(event.target.value)}>
-            <option value="">Sem matéria</option>{app.data.subjects.map(({ id, title }) => <option key={id} value={id}>{title}</option>)}
-          </select>
-        </label>
-        <label className="field-label">Converter em
-          <select className="ds-input" value={conversion} onChange={(event) => setConversion(event.target.value as ConversionType | '')}>
-            <option value="">Escolha um formato</option>{Object.entries(conversionLabels)
-              .map(([kind, label]) => <option key={kind} value={kind}>{label}</option>)}
-          </select>
-        </label>
+        <SelectField label="Matéria" value={subjectId} onChange={setSubjectId}
+          options={[[ '', 'Sem matéria'], ...app.data.subjects.map(({ id, title }) => [id, title] as const)]} />
+        <SelectField<ConversionType | ''> label="Converter em" value={conversion} onChange={setConversion}
+          options={[[ '', 'Escolha um formato'], ...Object.entries(conversionLabels).map(([kind, label]) => [kind as ConversionType, label] as const)]} />
       </div>
       {conversion ? <form className="nw-stack" onSubmit={(event) => {
         event.preventDefault();
@@ -74,20 +68,18 @@ function InboxActions({ entries, onDone }: { entries: Entry[]; onDone?: () => vo
       </form> : <Button size="sm" onClick={() => action('subject', subjectId)}>Salvar matéria</Button>}
       {entries.length > 1 && <RecordPicker label="Vincular seleção a um registro" omit={ids.map((id) => ({ type: 'entry', id }))}
         onPick={(target) => { ids.forEach((id) => app.link({ type: 'entry', id }, target)); onDone?.(); }} />}
-    </details>}
-    {!archived && entries.length === 1 && <details className="cognitive-details">
-      <summary>Editar captura</summary>
+    </Disclosure>}
+    {!archived && entries.length === 1 && <Disclosure label={<>Editar captura</>}>
       <form className="nw-stack" onSubmit={(event) => {
         event.preventDefault();
         app.editCapture(first.id, content, classification || undefined);
       }}>
         <label className="field-label">Conteúdo<textarea className="ds-input" required rows={3} value={content} onChange={(event) => setContent(event.target.value)} /></label>
-        <label className="field-label">Classificação<select className="ds-input" value={classification} onChange={(event) => setClassification(event.target.value as CaptureKind | '')}>
-          <option value="">Sem classificação</option>{CAPTURE_KINDS.map((kind) => <option key={kind} value={kind}>{captureLabels[kind]}</option>)}
-        </select></label>
+        <SelectField<CaptureKind | ''> label="Classificação" value={classification} onChange={setClassification}
+          options={[[ '', 'Sem classificação'], ...CAPTURE_KINDS.map((kind) => [kind, captureLabels[kind]] as const)]} />
         <Button type="submit" size="sm" disabled={!content.trim()}>Salvar captura</Button>
       </form>
-    </details>}
+    </Disclosure>}
   </div>;
 }
 
@@ -110,9 +102,8 @@ export function Mente({ selectedId, openCapture }: { selectedId?: string; openCa
     <div className="nw-section-heading nw-wrap">
       <label className="field-label">Buscar na caixa de entrada<input className="ds-input" type="search" value={query}
         onChange={(event) => { setQuery(event.target.value); setSelected([]); }} /></label>
-      <label className="field-label">Mostrar<select className="ds-input" value={filter} onChange={(event) => { setFilter(event.target.value); setSelected([]); }}>
-        <option value="pending">A processar</option><option value="deferred">Adiados</option><option value="archived">Arquivo</option><option value="all">Todos</option>
-      </select></label>
+      <SelectField label="Mostrar" value={filter} onChange={(next) => { setFilter(next); setSelected([]); }}
+        options={[[ 'pending', 'A processar'], ['deferred', 'Adiados'], ['archived', 'Arquivo'], ['all', 'Todos']]} />
       <Button variant="primary" icon={<Plus size={16} />} onClick={openCapture}>Capturar</Button>
     </div>
     {batch.length > 0 && <Surface className="nw-padding nw-stack">
@@ -123,14 +114,13 @@ export function Mente({ selectedId, openCapture }: { selectedId?: string; openCa
         <div className="cognitive-inbox-heading">
           <label className="cognitive-check"><input type="checkbox" checked={selected.includes(entry.id)} aria-label={'Selecionar ' + entry.title}
             onChange={(event) => setSelected(event.target.checked ? [...selected, entry.id] : selected.filter((id) => id !== entry.id))} /></label>
-          <details className="cognitive-details" open={entry.id === selectedId || undefined}>
-            <summary>{entry.title}</summary>
+          <Disclosure defaultOpen={entry.id === selectedId || undefined} label={<>{entry.title}</>}>
             <p className="cognitive-content">{entry.capture?.content ?? entry.note}</p>
             <p className="nw-muted">{[entry.capture?.classification && captureLabels[entry.capture.classification],
               data.subjects.find(({ id }) => id === entry.subjectId)?.title, entry.capture?.convertedTo ? 'Convertido' : undefined].filter(Boolean).join(' · ')}</p>
             <InboxActions entries={[entry]} />
             <RecordLinks record={{ type: 'entry', id: entry.id }} />
-          </details>
+          </Disclosure>
         </div>
       </Surface> : <EntryCard key={entry.id} entry={entry} initiallyExpanded={entry.id === selectedId} />)
       : <Surface><EmptyState icon={<Inbox size={23} />} title="Nenhum registro nesta lista" description="Capture uma ideia ou um lembrete para processar quando quiser." /></Surface>}

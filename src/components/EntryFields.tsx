@@ -6,7 +6,11 @@ import { KINDS } from '../types';
 import { Select } from './Select';
 
 const entryKinds = Object.entries(KINDS).filter(([kind]) => kind !== 'capture') as [EntryInput['kind'], string][];
-const durations = [5, 10, 15, 20, 25, 30, 45, 60, 90, 120, 180];
+export const durations = [5, 10, 15, 20, 25, 30, 45, 60, 90, 120, 180];
+
+export function canSaveEntry({ title, kind, intention }: EntryInput) {
+  return !!title.trim() && (kind !== 'task' || !intention || (!!intention.value.trim() && !!intention.action.trim()));
+}
 
 export const freshInput = (): EntryInput => ({
   title: '', note: '', kind: 'task', importance: 2, effort: 2, minutes: 25, dueAt: null,

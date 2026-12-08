@@ -1,3 +1,4 @@
+import { Disclosure } from '../components/Disclosure';
 import { useApp } from '../state/AppState';
 import { allowsWeight, defaultEditorFont, editorTextStyles, findEditorFont, type EditorTextStyle } from '../lib/editorTypography';
 import { FontSelect, FontWeightField } from './EditorFontFields';
@@ -8,8 +9,7 @@ export function EditorTypographySettings() {
   const update = (style: EditorTextStyle, font?: string, weight?: number) =>
     updateProfile({ editorTypography: { ...typography, [style]: { font, weight } } });
 
-  return <details className="note-type-settings">
-    <summary>Fontes padrão do caderno</summary>
+  return <Disclosure className="note-type-settings" label={<>Fontes padrão do caderno</>}>
     <div className="note-type-grid">
       {editorTextStyles.map(([style, label]) => {
         const setting = typography[style] ?? {};
@@ -25,5 +25,5 @@ export function EditorTypographySettings() {
         </div>;
       })}
     </div>
-  </details>;
+  </Disclosure>;
 }

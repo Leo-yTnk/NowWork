@@ -5,6 +5,8 @@ export const springs = {
   layout: { type: 'spring' as const, stiffness: 450, damping: 42, mass: 1 },
 };
 
+export const subjectTransition = { duration: 260, easing: 'cubic-bezier(.2,.75,.3,1)' };
+
 export function rubberBand(distance: number, limit = 72): number {
   return Math.sign(distance) * limit * (1 - Math.exp(-Math.abs(distance) / limit));
 }

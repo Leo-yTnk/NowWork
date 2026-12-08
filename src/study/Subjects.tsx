@@ -3,6 +3,7 @@ import { ArrowRight, LibraryBig, Search } from 'lucide-react';
 import { Button, CreateButton, EmptyState, PageHeading, Stack, Surface } from '../components/ui';
 import { useApp } from '../state/AppState';
 import { getSubjectIcon, subjectTone } from '../lib/subjectAppearance';
+import { sharedSubjectPart } from '../lib/subjectTransition';
 import type { Subject } from '../types';
 
 function useSubjectCounts(id: string) {
@@ -23,7 +24,7 @@ export function SubjectIcon({ icon }: { icon: ReturnType<typeof getSubjectIcon> 
 }
 
 export function SubjectMark({ subject, shared = false }: { subject: Subject; shared?: boolean }) {
-  return <span className="nw-subject-mark subject-tone" style={subjectTone(subject.color)} data-shared-subject={shared ? subject.id : undefined}>
+  return <span className="nw-subject-mark subject-tone" style={subjectTone(subject.color)} {...(shared && sharedSubjectPart(subject.id, 'icon'))}>
     <SubjectIcon icon={getSubjectIcon(subject)} />
   </span>;
 }
@@ -33,7 +34,7 @@ export function SubjectCard({ subject, open }: { subject: Subject; open: () => v
   return <Surface layout className="subject-card">
     <Button className="ds-card-button" variant="ghost" onClick={open}>
       <SubjectMark subject={subject} shared />
-      <strong>{subject.title}</strong>
+      <strong {...sharedSubjectPart(subject.id, 'title')}>{subject.title}</strong>
       <span className="nw-muted">{countLabel(counts.tasks, 'pendência', 'pendências')} · {countLabel(counts.notes, 'página', 'páginas')}</span>
       <ArrowRight className="ds-card-arrow" size={16} aria-hidden="true" />
     </Button>

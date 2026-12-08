@@ -110,7 +110,6 @@ button.flow-node { cursor: grab; }
   clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); pointer-events: none;
 }
 .flow-node[data-kind='decision']::after { inset: 2px 3px; background: var(--surface); }
-.flow-edges summary { cursor: pointer; width: fit-content; color: var(--secondary); }
 .flow-edges .collection-tools { padding-block-start: var(--space-2); }
 
 .collection-timeline, .document-content .tiptap ol.collection-timeline { list-style: none; padding: var(--space-1) var(--space-2); margin: 0; }

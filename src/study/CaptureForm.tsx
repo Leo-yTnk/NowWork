@@ -1,3 +1,4 @@
+import { Disclosure } from '../components/Disclosure';
 import { useState } from 'react';
 import { Select } from '../components/Select';
 import { Button } from '../components/ui';
@@ -23,12 +24,12 @@ export function CaptureForm({ draft = {}, close }: { draft?: CaptureDraft; close
           if ((event.metaKey || event.ctrlKey) && !event.nativeEvent.isComposing && event.key === 'Enter') { event.preventDefault(); save(); }
         }} />
     </label>
-    <details className="cognitive-details"><summary>Classificar agora <span className="nw-muted">(opcional)</span></summary>
+    <Disclosure label={<>Classificar agora <span className="nw-muted">(opcional)</span></>}>
       <Select label="Classificação da captura" value={classification} onChange={setClassification}
         options={[[ '', 'Sem classificação'], ...CAPTURE_KINDS.map((kind) => [kind, captureLabels[kind]] as const)]} />
       {suggestion.classification && !classification && <Button size="sm" onClick={() => setClassification(suggestion.classification!)}>
         Usar sugestão · {captureLabels[suggestion.classification]}</Button>}
-    </details>
+    </Disclosure>
     <div className="nw-toolbar"><Button variant="primary" type="submit" disabled={!content.trim()}>Guardar na caixa de entrada</Button>
       <Button onClick={close}>Cancelar</Button></div>
   </form>;
