@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Manifesto NQF 1.0",
+  "type": "object",
+  "required": ["changeId", "baselineSha", "candidateSha", "results", "defects"],
+  "properties": {
+    "changeId": { "$ref": "#/$defs/text" },
+    "baselineSha": { "$ref": "#/$defs/sha" },
+    "candidateSha": { "$ref": "#/$defs/sha" },
+    "defects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "severity", "status", "blocks", "reason"],
+        "properties": {
+          "id": { "$ref": "#/$defs/text" },
+          "severity": { "enum": ["P0", "P1", "P2", "P3"] },
+          "status": { "enum": ["OPEN", "RESOLVED"] },
+          "blocks": { "type": "boolean" },
+          "reason": { "$ref": "#/$defs/text" },
+          "review": { "$ref": "#/$defs/review" },
+          "controlId": { "$ref": "#/$defs/text" },
+          "testId": { "$ref": "#/$defs/text" }
+        },
+        "if": { "properties": { "status": { "const": "RESOLVED" } } },
+        "then": { "required": ["review", "controlId", "testId"] }
+      }
+    },
+    "results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["controlId", "testId", "phase", "status", "baselineSha", "candidateSha"],
+        "properties": {
+          "controlId": { "type": "string", "pattern": "^NQS-[1-9][0-9]{2}$" },
+          "testId": { "$ref": "#/$defs/text" },
+          "phase": { "enum": ["G0", "G1", "G2", "G3", "G4"] },
+          "status": { "enum": ["PASS", "FAIL", "PENDING", "INVALID"] },
+          "baselineSha": { "$ref": "#/$defs/sha" },
+          "candidateSha": { "$ref": "#/$defs/sha" },
+          "testVersion": { "$ref": "#/$defs/text" },
+          "expected": { "$ref": "#/$defs/text" },
+          "observed": { "$ref": "#/$defs/text" },
+          "timestampUtc": { "$ref": "#/$defs/utc" },
+          "environment": {
+            "type": "object",
+            "required": ["os"],
+            "properties": {
+              "os": { "$ref": "#/$defs/text" },
+              "browser": { "$ref": "#/$defs/text" },
+              "viewport": { "$ref": "#/$defs/text" },
+              "deviceMode": { "$ref": "#/$defs/text" }
+            }
+          },
+          "command": { "type": ["string", "null"] },
+          "exitCode": { "type": ["integer", "null"] },
+          "limitations": { "type": "array", "items": { "$ref": "#/$defs/text" } },
+          "executor": { "$ref": "#/$defs/text" },
+          "review": { "$ref": "#/$defs/review" },
+          "artifacts": {
+            "type": "array", "minItems": 1,
+            "items": {
+              "type": "object", "required": ["path", "sha256"],
+              "properties": {
+                "path": { "$ref": "#/$defs/text" },
+                "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+              }
+            }
+          }
+        },
+        "if": { "properties": { "status": { "enum": ["PASS", "FAIL"] } } },
+        "then": {
+          "required": ["testVersion", "expected", "observed", "timestampUtc", "environment", "command", "exitCode", "limitations", "executor", "review", "artifacts"]
+        }
+      }
+    }
+  },
+  "$defs": {
+    "text": { "type": "string", "minLength": 1 },
+    "sha": { "type": "string", "pattern": "^[a-f0-9]{40}$" },
+    "utc": { "type": "string", "format": "date-time", "pattern": "Z$" },
+    "review": {
+      "type": "object",
+      "required": ["actor", "record", "timestampUtc"],
+      "properties": {
+        "actor": { "$ref": "#/$defs/text" },
+        "record": { "$ref": "#/$defs/text" },
+        "timestampUtc": { "$ref": "#/$defs/utc" }
+      }
+    }
+  }
+}

@@ -1,0 +1,98 @@
+name: NowWork Quality
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: ['foundation/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  technical:
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.identity.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Executar verificações técnicas
+        shell: bash
+        run: |
+          mkdir -p quality-results
+          set -o pipefail
+          { node --version && npm --version && npm ci --no-audit && npm audit --omit=dev --audit-level=high && npm test && npm run quality:test && npm run build; } 2>&1 | tee quality-results/technical.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: technical-${{ github.event.pull_request.head.sha || github.sha }}
+          path: quality-results/
+          if-no-files-found: error
+          retention-days: 90
+      - id: identity
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  product:
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.identity.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Executar testes de navegador
+        shell: bash
+        run: |
+          mkdir -p quality-results
+          set -o pipefail
+          { npm ci --no-audit && npx playwright install --with-deps chromium firefox webkit && npm run build && npm run quality:browser; } 2>&1 | tee quality-results/product.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: product-${{ github.event.pull_request.head.sha || github.sha }}
+          path: quality-results/
+          if-no-files-found: error
+          retention-days: 90
+      - id: identity
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  nqg-ci:
+    name: NQG CI
+    if: always()
+    needs: [technical, product]
+    runs-on: ubuntu-latest
+    env:
+      QUALITY_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      TECHNICAL_RESULT: ${{ needs.technical.result }}
+      TECHNICAL_SHA: ${{ needs.technical.outputs.sha }}
+      PRODUCT_RESULT: ${{ needs.product.result }}
+      PRODUCT_SHA: ${{ needs.product.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verificar resultados obrigatórios
+        shell: bash
+        run: |
+          for result in "$TECHNICAL_RESULT" "$PRODUCT_RESULT"; do
+            test "$result" = success || exit 1
+          done
+          test "$TECHNICAL_SHA" = "$QUALITY_SHA"
+          test "$PRODUCT_SHA" = "$QUALITY_SHA"
+          node scripts/quality/quality-gate.mjs
